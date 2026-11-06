@@ -21,6 +21,9 @@ CORRECTIONS = DATA / "point-corrections.json"  # {id: [lat, lng]} z correct_poin
 # Punkty ustawione ręcznie (w git): {id: {"name", "position": [lat, lng], "reason"}}. Wygrywają z poprawkami,
 # a analyze.py nie szuka dla nich formy w modelu terenu, tylko przyjmuje ich położenie
 MANUAL_POINTS = ROOT / "manual-points.json"
+# Linie grani narysowane ręcznie w panelu administratora (w git): {id grani: {"name", "line": [[lat, lng], ...]
+# od PointId1, "reason"}}. analyze.py szuka grani tylko w wąskim pasie wokół takiej linii
+MANUAL_LINES = ROOT / "manual-lines.json"
 OSM_POINTS = DATA / "osm-points.json"  # szczyty i przełęcze z OpenStreetMap (download_osm.py)
 POINTS = DATA / "points.json"
 RIDGES = DATA / "ridges.json"
@@ -29,6 +32,10 @@ PREVIEW = ROOT / "preview"
 
 def load_manual_points():
     return json.loads(MANUAL_POINTS.read_text(encoding="utf-8")) if MANUAL_POINTS.exists() else {}
+
+
+def load_manual_lines():
+    return json.loads(MANUAL_LINES.read_text(encoding="utf-8")) if MANUAL_LINES.exists() else {}
 
 
 def load_tatra_data():

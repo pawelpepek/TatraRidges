@@ -24,6 +24,9 @@ from analyze import PROFILE_STEP
 from config import CRS, DATA, RIDGES, load_tatra_data
 
 LINE_SMOOTHING = 25  # m, wybrane na podglądzie
+# Na grani ze wskazówką narysowaną ręcznie (manual-lines.json) łagodniej: wygięcie, o które chodziło, bywa
+# mniejsze niż 25 m i zwykłe wygładzanie by je wyprostowało
+LINE_SMOOTHING_HINT = 5  # m
 ROUNDING_STEPS = 4  # jak ROUNDING_STEPS w TatraRidges.FrontEnd/src/store/ridge-geometry.ts
 MIN_PROGRESS = 2  # m: o tyle co najmniej kolejny wierzchołek musi być dalej wzdłuż prostej
 MAX_TURN = 90  # stopni: ostrzejszy skręt na wierzchołku linii usuwa ten wierzchołek
@@ -94,9 +97,9 @@ def to_latlng(xy, p1, p2):
     return out
 
 
-def smoothed(line):
+def smoothed(line, tolerance=LINE_SMOOTHING):
     xy = np.array([to_pl.transform(lng, lat) for lat, lng in line])
-    return no_sharp_turns(forward_only(approximate_polygon(xy, tolerance=LINE_SMOOTHING)))
+    return no_sharp_turns(forward_only(approximate_polygon(xy, tolerance=tolerance)))
 
 
 def crossing(shapes, ends):
@@ -127,7 +130,9 @@ def main():
 
     # Linie wszystkich grani w metrach: złagodzone tam, gdzie są dane, proste gdzie indziej
     xy_of = lambda pid: np.array(to_pl.transform(points[pid]["lng"], points[pid]["lat"]))
-    lines = {r["id"]: smoothed(r["line"]) for r in ridges}
+    lines = {
+        r["id"]: smoothed(r["line"], LINE_SMOOTHING_HINT if r.get("hint") else LINE_SMOOTHING) for r in ridges
+    }
     ends = {r["id"]: {r["pointId1"], r["pointId2"]} for r in data["ridges"]}
     shapes = {
         r["id"]: LineString(rounded(lines[r["id"]]) if r["id"] in lines else [xy_of(r["pointId1"]), xy_of(r["pointId2"])])
@@ -148,6 +153,15 @@ def main():
         "-- Wygenerowane przez tools/elevation/export_sql.py; linie i profile grani z NMT GUGiK.",
         "begin;",
     ]
+    # Punkty ustawione ręcznie (manual-points.json) tam, gdzie baza ma jeszcze inne położenie; wyzwalacz czyści
+    # wtedy linie ich grani, a aktualizacje niżej wpisują je od nowa
+    for p in data["points"]:
+        if p["manual"] and (p["lat"], p["lng"]) != (p["originalLat"], p["originalLng"]):
+            sql.append(f"-- {p['name']} (ręcznie): {p['originalLat']}, {p['originalLng']} -> {p['lat']}, {p['lng']}")
+            sql.append(
+                f'update public."MountainPoints" set "Latitude" = {p["lat"]}, "Longitude" = {p["lng"]} '
+                f'where "Id" = {p["id"]} and "Latitude" = {p["originalLat"]} and "Longitude" = {p["originalLng"]};'
+            )
     vertices = 0
     for r in ridges:
         p1, p2 = points[r["pointId1"]], points[r["pointId2"]]

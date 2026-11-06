@@ -21,7 +21,7 @@ from skimage.measure import approximate_polygon
 
 import dem
 import osm
-from config import CRS, POINTS, RIDGES, load_tatra_data
+from config import CRS, POINTS, RIDGES, load_manual_lines, load_tatra_data
 
 SUMMIT = 1
 SUMMIT_SEARCH = 45  # m: promień szukania wierzchołka wokół punktu z bazy
@@ -45,6 +45,8 @@ TPI_RADII = (10, 30, 60)  # m
 TPI_GAIN = 12.0  # grań o zboczach 45° ma grzbietowość ok. 0,5, czyli koszt e^-4
 LENGTH_COST = 0.1  # koszt metra niezależny od rzeźby (grań ostra kosztuje ok. 0,02, zbocze ok. 1)
 CORRIDOR = 150  # m wokół prostej między końcami grani
+HINT_CORRIDOR = 15  # m wokół linii narysowanej ręcznie (manual-lines.json), w których szukamy grani
+HINT_PENALTY = 1e3  # tyle razy droższa jest komórka poza tym pasem
 BELOW_ENDS_MARGIN = 5  # m poniżej niższego końca grani bez kary
 BELOW_ENDS_SCALE = 8  # m: co tyle metrów niżej koszt rośnie e razy (do e^6)
 EDGE_WARNING = 15  # m: część grani bliżej braku danych jest niepewna
@@ -88,16 +90,32 @@ def ridge_cost(z):
     return cost
 
 
-def ridge_path(a, b):
-    """Najtańsza ścieżka między punktami a i b (x, y w PL-1992). Zwraca okno i listę komórek albo None."""
+def hint_mask(win, hint):
+    """Komórki okna dalej niż HINT_CORRIDOR m od linii narysowanej ręcznie (od a przez jej wierzchołki do b)."""
+    h, w = win.z.shape
+    guide = np.zeros((h, w), dtype=bool)
+    for p, q in zip(hint, hint[1:]):
+        for t in np.linspace(0, 1, max(2, int(math.dist(p, q) * 2))):
+            r, c = win.cell(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+            if 0 <= r < h and 0 <= c < w:
+                guide[r, c] = True
+    return ndimage.distance_transform_edt(~guide) > HINT_CORRIDOR
+
+
+def ridge_path(a, b, hint=None):
+    """Najtańsza ścieżka między punktami a i b (x, y w PL-1992). Zwraca okno i listę komórek albo None.
+    hint: linia narysowana ręcznie [(x, y), ...] od a do b; ścieżka trzyma się wtedy pasa wokół niej."""
     margin = CORRIDOR + max(TPI_RADII)
-    win = dem.read(
-        min(a[0], b[0]) - margin, min(a[1], b[1]) - margin, max(a[0], b[0]) + margin, max(a[1], b[1]) + margin
-    )
+    xs = [a[0], b[0], *(q[0] for q in hint or [])]
+    ys = [a[1], b[1], *(q[1] for q in hint or [])]
+    win = dem.read(min(xs) - margin, min(ys) - margin, max(xs) + margin, max(ys) + margin)
     ca, cb = win.cell(*a), win.cell(*b)
     if not (win.inside(*ca) and win.inside(*cb)):
         return None
     cost = ridge_cost(win.z)
+    if hint:
+        # Końce linii to punkty z bazy; ścieżka zaczyna się w ich dopasowaniu do modelu (a, b)
+        cost[hint_mask(win, [a, *hint[1:-1], b])] *= HINT_PENALTY
     # Grań między sąsiednimi punktami nie schodzi wyraźnie niżej niż niższy z nich; bez tej kary na stromej
     # grani pod dużym szczytem ścieżka potrafi zejść żebrem lub żlebem i wrócić
     floor = min(win.z[ca], win.z[cb]) - BELOW_ENDS_MARGIN
@@ -278,13 +296,17 @@ def main():
 
     # 2. i 4. Granie
     out_ridges, skipped = [], 0
+    manual_lines = load_manual_lines()
     for n, r in enumerate(data["ridges"], 1):
         p1, p2 = points[r["pointId1"]], points[r["pointId2"]]
         if not (p1["covered"] and p2["covered"]):
             skipped += 1
             continue
         a, b = anchor(p1["id"]), anchor(p2["id"])
-        found = ridge_path(a, b)
+        # Linia narysowana ręcznie (od PointId1): grani szukamy tylko w pasie wokół niej
+        hint = manual_lines.get(str(r["id"]))
+        hint_xy = [to_pl.transform(lng, lat) for lat, lng in hint["line"]] if hint else None
+        found = ridge_path(a, b, hint_xy)
         if not found:
             skipped += 1
             continue
@@ -331,6 +353,7 @@ def main():
                 "pointId1": r["pointId1"],
                 "pointId2": r["pointId2"],
                 "routeTypes": sorted({route["routeTypeId"] for route in r["routes"]}),
+                "hint": hint is not None,
                 "length": round(length, 1),
                 "straight": round(straight, 1),
                 "review": reasons,

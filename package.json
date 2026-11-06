@@ -9,6 +9,7 @@
     "db:reset": "wsl bash -lc \"supabase db reset\"",
     "db:import-prod": "wsl bash -l supabase/import-prod-data.sh",
     "db:test": "wsl bash -lc \"supabase test db\"",
-    "db:publish": "python tools/data-sync/publish.py"
+    "db:publish": "python tools/data-sync/publish.py",
+    "db:load-geometry": "wsl bash -lc \"docker exec -i supabase_db_tatra-ridges psql -U postgres -v ON_ERROR_STOP=1 -q < tools/elevation/data/ridge-geometry.sql\""
   }
 }
