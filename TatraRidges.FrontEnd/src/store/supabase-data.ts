@@ -5,7 +5,9 @@ import { RidgeGeometry } from "./ridge-geometry"
 
 // Visitors' reads go through plain fetch (supabase-rest.ts). The admin's sign-in and
 // writes need the Supabase SDK, which comes with supabase-admin.ts, loaded on demand.
-const admin = () => import("./supabase-admin")
+// Editing exists only in the development build (npm start with the local Supabase):
+// production is read-only, and its bundle has neither the admin module nor the SDK.
+const admin = import.meta.env.DEV ? () => import("./supabase-admin") : null
 
 let cache: Promise<TatraData> | null = null
 
@@ -30,16 +32,19 @@ let sessionChanged: (isAdmin: boolean) => void = () => {}
 
 // The admin module, with the session's end reported to watchAdminSession's listener.
 const loadAdmin = async () => {
+	if (!admin) {
+		throw new Error("Edycja danych jest dostępna tylko w wersji deweloperskiej.")
+	}
 	const module = await admin()
 	module.onSignedOut(() => sessionChanged(false))
 	return module
 }
 
 // Reports whether there is an admin session on page load, then reports false whenever
-// the session ends. Without a stored session the SDK is not loaded.
+// the session ends. Without a stored session (or in production) the SDK is not loaded.
 export const watchAdminSession = async (onChange: (isAdmin: boolean) => void) => {
 	sessionChanged = onChange
-	if (!hasStoredSession()) {
+	if (!admin || !hasStoredSession()) {
 		onChange(false)
 		return
 	}

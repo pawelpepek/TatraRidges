@@ -34,6 +34,8 @@ const NavigationPanel: React.FC<{ className?: string }> = props => {
 	}
 
 	const className = `${props.className} ${classes.navigation}`
+	// Editing exists only in the development build (see supabase-data.ts).
+	const editing = import.meta.env.DEV
 
 	return (
 		<nav className={className}>
@@ -44,14 +46,16 @@ const NavigationPanel: React.FC<{ className?: string }> = props => {
 				onClick={buttonClickHandler}
 				selected={visiblePanel === "search"}
 			/>
-			<RoundButton
-				idButton={"button-admin"}
-				alt='Narzędzia administracyjne'
-				imageSrc={adminIcon}
-				onClick={buttonClickHandler}
-				selected={visiblePanel === "admin"}
-				disabled={!logged}
-			/>
+			{editing && (
+				<RoundButton
+					idButton={"button-admin"}
+					alt='Narzędzia administracyjne'
+					imageSrc={adminIcon}
+					onClick={buttonClickHandler}
+					selected={visiblePanel === "admin"}
+					disabled={!logged}
+				/>
+			)}
 			<RoundButton
 				idButton={"button-help"}
 				alt='Pomoc'
@@ -59,7 +63,7 @@ const NavigationPanel: React.FC<{ className?: string }> = props => {
 				onClick={buttonClickHandler}
 				selected={visiblePanel === "help"}
 			/>
-			{!logged && (
+			{editing && !logged && (
 				<RoundButton
 					className={classes.login}
 					idButton={"button-login"}
@@ -69,7 +73,7 @@ const NavigationPanel: React.FC<{ className?: string }> = props => {
 					selected={visiblePanel === "login"}
 				/>
 			)}
-			{logged && (
+			{editing && logged && (
 				<RoundButton
 					className={classes.login}
 					idButton={"button-logout"}

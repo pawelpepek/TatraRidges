@@ -6,10 +6,15 @@ import RoutePanel from "./route/RoutePanel"
 import HelpPanel from "./help/HelpPanel"
 
 // Outside the component: a lazy component created during render suspends again on every render.
-// The admin panel brings react-select, which visitors never need.
-const AdminPanel = React.lazy(() => import("./admin/AdminPanel"))
+// The admin panel and the sign-in form exist only in the development build (see
+// supabase-data.ts); the admin panel also brings react-select, which visitors never need.
+const AdminPanel = import.meta.env.DEV
+	? React.lazy(() => import("./admin/AdminPanel"))
+	: null
+const AuthForm = import.meta.env.DEV
+	? React.lazy(() => import("./authorization/AuthForm"))
+	: null
 const SearchPanel = React.lazy(() => import("./find/SearchPanel"))
-const AuthForm = React.lazy(() => import("./authorization/AuthForm"))
 const NavigationPanel = React.lazy(() => import("./NavigationPanel"))
 
 const MainFunctions: React.FC = () => {
@@ -25,9 +30,9 @@ const MainFunctions: React.FC = () => {
 							<p className={classes.subtitle}>Mapa grani Tatr Wysokich</p>
 						</header>
 						<NavigationPanel className={classes.navigation} />
-						{visiblePanel === "admin" && <AdminPanel />}
+						{visiblePanel === "admin" && AdminPanel && <AdminPanel />}
 						{visiblePanel === "search" && <SearchPanel />}
-						{visiblePanel === "login" && <AuthForm />}
+						{visiblePanel === "login" && AuthForm && <AuthForm />}
 						{visiblePanel === "help" && <HelpPanel/>}
 					</>
 				)}

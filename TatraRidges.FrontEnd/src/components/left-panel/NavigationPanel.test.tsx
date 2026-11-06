@@ -24,6 +24,33 @@ describe("NavigationPanel component", () => {
 			},
 			{ className: "test" }
 		))
+	describe("in the production build", () => {
+		beforeEach(() => {
+			vi.stubEnv("DEV", false)
+		})
+		afterEach(() => {
+			vi.unstubAllEnvs()
+		})
+
+		test("has no sign-in button", () =>
+			testElement(
+				{
+					component: testNavigationPanel(),
+					elementSelector: "#button-login",
+					reducerName: "ui",
+				},
+				false
+			))
+		test("has no admin tools button", () =>
+			testElement(
+				{
+					component: testNavigationPanel(),
+					elementSelector: "#button-admin",
+					reducerName: "ui",
+				},
+				false
+			))
+	})
 	test("initialy renders 'button-login'", () =>
 		testElement(
 			{

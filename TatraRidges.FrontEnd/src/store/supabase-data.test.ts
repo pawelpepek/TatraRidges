@@ -230,6 +230,46 @@ describe("fetchFromSupabase", () => {
 		})
 	})
 
+	describe("in the production build", () => {
+		const production = async () => {
+			vi.stubEnv("DEV", false)
+			return setup()
+		}
+
+		it("still answers reads", async () => {
+			const { fetch } = await production()
+			expect(await fetch({ method: "GET", location: "point" })).toHaveLength(
+				data.points.length
+			)
+		})
+
+		it("refuses writes and sign-in without the SDK", async () => {
+			const { fetch, rpc, client } = await production()
+			const refused = "Edycja danych jest dostępna tylko w wersji deweloperskiej."
+			await expect(
+				fetch({ method: "DELETE", location: "point/", pathPart: 7 })
+			).rejects.toThrow(refused)
+			await expect(
+				fetch({
+					method: "POST",
+					location: "account/login/",
+					body: { email: "a@b.c", password: "x" },
+				})
+			).rejects.toThrow(refused)
+			expect(rpc).not.toHaveBeenCalled()
+			expect(client.auth.signInWithPassword).not.toHaveBeenCalled()
+		})
+
+		it("ignores a stored session", async () => {
+			const { watch, client } = await production()
+			localStorage.setItem(sessionKey, "{}")
+			const onChange = vi.fn()
+			await watch(onChange)
+			expect(onChange.mock.calls).toEqual([[false]])
+			expect(client.auth.getSession).not.toHaveBeenCalled()
+		})
+	})
+
 	describe("watchAdminSession", () => {
 		it("reports no session on page load without loading the SDK", async () => {
 			const { watch, client } = await setup()
