@@ -154,6 +154,26 @@ describe("fetchFromSupabase", () => {
 		expect(rpc).toHaveBeenCalledWith("add_route", { route })
 	})
 
+	it("saves a ridge line drawn by hand", async () => {
+		const { fetch, rpc } = await setup()
+		const line = [
+			[49.2, 20.0],
+			[49.201, 20.002],
+		]
+		expect(
+			await fetch({
+				method: "PUT",
+				location: "connection/line/",
+				pathPart: 12,
+				body: { line },
+			})
+		).toBe(true)
+		expect(rpc).toHaveBeenCalledWith("set_ridge_line", {
+			connection_id: 12,
+			line,
+		})
+	})
+
 	it("passes database errors to the notification", async () => {
 		const { fetch, rpc } = await setup()
 		rpc.mockResolvedValueOnce({

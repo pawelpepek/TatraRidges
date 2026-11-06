@@ -53,7 +53,13 @@ export const watchAdminSession = async (onChange: (isAdmin: boolean) => void) =>
 
 export const signOutFromSupabase = async () => (await loadAdmin()).signOut()
 
-const writes = ["PUT point/", "DELETE point/", "POST connection", "POST route"]
+const writes = [
+	"PUT point/",
+	"DELETE point/",
+	"POST connection",
+	"POST route",
+	"PUT connection/line/",
+]
 
 export const fetchFromSupabase = async (props: RequestProps) => {
 	if (props.method === "POST" && props.location === "account/login/") {

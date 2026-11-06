@@ -89,6 +89,15 @@ export const write = async (props: RequestProps) => {
 		}
 		case "POST route":
 			return rpc("add_route", { route: props.body as AddRouteInput })
+		// A ridge line drawn by hand (migration set_ridge_line)
+		case "PUT connection/line/": {
+			const body = props.body as { line: [number, number][] }
+			await rpc("set_ridge_line", {
+				connection_id: Number(props.pathPart),
+				line: body.line,
+			})
+			return true
+		}
 		default:
 			throw new Error(`Nieznany zapis ${props.method} ${props.location}`)
 	}

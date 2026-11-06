@@ -64,7 +64,8 @@ export const routeProfile = (
 			to
 		)
 		let sectionSamples: ProfileSample[]
-		if (oriented !== undefined) {
+		// A line drawn by hand has no profile until tools/elevation computes it
+		if (oriented !== undefined && oriented.profile.length > 1) {
 			const route =
 				part.routes.find(r => r.id === part.selectedId) ?? part.routes[0]
 			const heights = routeTypeProfile(oriented.profile, route?.routeType.id)

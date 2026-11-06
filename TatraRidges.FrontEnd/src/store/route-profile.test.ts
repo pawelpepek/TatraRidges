@@ -66,6 +66,23 @@ describe("routeProfile", () => {
 		expect(profile.measured).toBe(0)
 	})
 
+	it("draws a straight line for a line drawn by hand, which has no profile yet", () => {
+		const drawn: Record<number, RidgeGeometry> = {
+			11: {
+				id: 11,
+				line: [
+					[49.2, 20.001],
+					[49.2003, 20.0015],
+					[49.2, 20.002],
+				],
+				profile: [],
+			},
+		}
+		const profile = routeProfile([part(p2, p3, 11, [route(2, 1)])], drawn)
+		expect(profile.samples.map(s => s.height)).toEqual([2010, 1990])
+		expect(profile.measured).toBe(0)
+	})
+
 	it("joins the sections and marks the points", () => {
 		const profile = routeProfile(
 			[part(p1, p2, 10, [route(1, 1)]), part(p2, p3, 11, [route(2, 1)])],

@@ -68,6 +68,11 @@ interface StoreType {
 	ridgeGeometry: {
 		byId: Record<number, RidgeGeometry>
 	}
+	lineEdit: {
+		ridgeId: number | null
+		saved: [number, number][]
+		draft: [number, number][]
+	}
 }
 
 export default StoreType

@@ -1,0 +1,21 @@
+.vertex,
+.midpoint {
+	border-radius: 50%;
+	box-sizing: border-box;
+	cursor: grab;
+}
+
+.vertex {
+	background: #fff;
+	border: 3px solid #d9480f;
+}
+
+.midpoint {
+	background: #d9480f;
+	border: 2px solid #fff;
+	opacity: 0.6;
+}
+
+.midpoint:hover {
+	opacity: 1;
+}

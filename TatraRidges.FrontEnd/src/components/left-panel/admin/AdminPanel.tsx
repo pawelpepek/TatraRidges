@@ -6,6 +6,7 @@ import PanelHeader from "../PanelHeader"
 import RouteAddPanel from "./route-form/RouteAddPanel"
 import classes from "./AdminPanel.module.css"
 import AdminNavigationPanel from "./AdminNavigationPanel"
+import LineEditPanel from "./LineEditPanel"
 
 const AdminPanel: React.FC = () => {
 	const partVisible = useSelector(
@@ -20,6 +21,7 @@ const AdminPanel: React.FC = () => {
 				<AdminNavigationPanel />
 				{partVisible === "route" && <RouteAddPanel />}
 				{partVisible === "noLocation" && <NoLocationMarks />}
+				{partVisible === "line" && <LineEditPanel />}
 			</div>
 		</>
 	)

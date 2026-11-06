@@ -128,6 +128,7 @@ class Patch:
 
     def __init__(self):
         self.lines = []
+        self.drawn = []  # grani z liniami narysowanymi ręcznie, jeszcze bez profilu
 
     def comment(self, text):
         self.lines.append(f"\t-- {text}")
@@ -322,6 +323,12 @@ def compare(base, target):
         )
     if updated:
         report.append(f"Linie i profile grani do przeniesienia: {updated}")
+    # Linia narysowana ręcznie (set_ridge_line) ma pusty profil: to wskazówka dla tools/elevation
+    drawn = sorted(rid for rid, (_, profile) in tl.items() if not profile and rid in tr)
+    if drawn:
+        report.append(f"Linie narysowane ręcznie, bez profilu (do przeliczenia w tools/elevation): {len(drawn)}")
+        report.extend(f"  {rid}: {ridge_name(tr[rid])}" for rid in drawn)
+    patch.drawn = drawn
     if without:
         report.append(f"UWAGA: grani bez linii w bazie docelowej (będą proste, przelicz je przed publikacją): {len(without)}")
         report.extend(f"  {n}" for n in without[:20])
@@ -374,6 +381,7 @@ def main():
     parser.add_argument("--out", type=Path, help="plik SQL (domyślnie out/publish-RRRRMMDD-GGMM.sql)")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
 
     base_name, target_name = ("lokalna", "produkcja") if args.reverse else ("produkcja", "lokalna")
     base, target = load(base_name), load(target_name)
@@ -386,6 +394,11 @@ def main():
     print("\n".join(report))
     if args.check:
         sys.exit(1)
+    if patch.drawn and not args.reverse:
+        sys.exit(
+            "\nSQL nie powstał: linie narysowane ręcznie trzeba najpierw przeliczyć (tools/elevation), "
+            "żeby grań trafiła na model terenu i dostała profil."
+        )
     prefix = "revert" if args.reverse else "publish"
     path = args.out or OUT / f"{prefix}-{datetime.now():%Y%m%d-%H%M}.sql"
     write_sql(patch, base_name, target_name, path)

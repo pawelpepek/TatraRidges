@@ -12,16 +12,24 @@ revoke execute on function public.move_point(integer, numeric, numeric) from aut
 revoke execute on function public.delete_point(integer) from authenticated;
 revoke execute on function public.add_connection(integer, integer) from authenticated;
 revoke execute on function public.add_route(json) from authenticated;
+-- Migration set_ridge_line is not needed on production; if it is there, its write goes too.
+do $$
+begin
+	if to_regprocedure('public.set_ridge_line(bigint, jsonb)') is not null then
+		revoke execute on function public.set_ridge_line(bigint, jsonb) from authenticated;
+	end if;
+end
+$$;
 
--- Nobody but the owner may call a write; reads stay public. Expected: four rows with false,
--- two with true.
+-- Nobody but the owner may call a write; reads stay public. Expected: false for every write
+-- (four, five with set_ridge_line), true for the two reads.
 select
 	f.oid::regprocedure as function,
 	has_function_privilege('anon', f.oid, 'execute') as anon,
 	has_function_privilege('authenticated', f.oid, 'execute') as authenticated
 from pg_proc f
 where f.pronamespace = 'public'::regnamespace
-	and f.proname in ('move_point', 'delete_point', 'add_connection', 'add_route', 'get_tatra_data', 'get_ridge_geometry')
+	and f.proname in ('move_point', 'delete_point', 'add_connection', 'add_route', 'set_ridge_line', 'get_tatra_data', 'get_ridge_geometry')
 order by 3, 1::text;
 
 commit;

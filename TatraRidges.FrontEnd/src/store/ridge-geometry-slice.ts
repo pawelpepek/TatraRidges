@@ -14,6 +14,14 @@ const ridgeGeometrySlice = createSlice({
 		replace(state, action: PayloadAction<RidgeGeometry[]>) {
 			state.byId = Object.fromEntries(action.payload.map(g => [g.id, g]))
 		},
+		// A line drawn by hand and saved: no profile until tools/elevation computes it.
+		setDrawn(
+			state,
+			action: PayloadAction<{ id: number; line: [number, number][] }>
+		) {
+			const { id, line } = action.payload
+			state.byId[id] = { id, line, profile: [] }
+		},
 	},
 })
 

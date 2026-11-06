@@ -4,13 +4,23 @@ import RidgesPointsContainer from "./RidgesPointsContainer"
 import RouteFit from "./RouteFit"
 import PointFocus from "./PointFocus"
 import DataAttribution from "./DataAttribution"
-import React from "react"
+import React, { Suspense } from "react"
+
+// Drawing ridge lines by hand exists only in the development build (see supabase-data.ts).
+const LineEditor = import.meta.env.DEV
+	? React.lazy(() => import("./LineEditor"))
+	: null
 
 const RidgeMapContainer: React.FC = () => {
 	return (
 		<MountainMap>
 			<RidgesPointsContainer />
 			<RidgesLinesContainer />
+			{LineEditor && (
+				<Suspense fallback={null}>
+					<LineEditor />
+				</Suspense>
+			)}
 			<RouteFit />
 			<PointFocus />
 			<DataAttribution />
