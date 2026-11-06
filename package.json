@@ -8,6 +8,7 @@
     "db:status": "wsl bash -lc \"supabase status\"",
     "db:reset": "wsl bash -lc \"supabase db reset\"",
     "db:import-prod": "wsl bash -l supabase/import-prod-data.sh",
-    "db:test": "wsl bash -lc \"supabase test db\""
+    "db:test": "wsl bash -lc \"supabase test db\"",
+    "db:publish": "python tools/data-sync/publish.py"
   }
 }

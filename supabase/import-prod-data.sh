@@ -5,6 +5,7 @@
 #
 #   npm run db:import-prod            # check, then import
 #   npm run db:import-prod -- --check # only compare schemas and count rows
+#   npm run db:import-prod -- --force # import even if the local data has unpublished changes
 #
 # The connection string is read from TatraRidgesAPI/appsettings.json (ignored by git)
 # unless PROD_DB_CONNECTION is set. The password is passed through the environment and
@@ -67,6 +68,13 @@ prod psql -At -c "$counts_query" | sed 's/^/  /'
 
 if [ "${1:-}" = "--check" ]; then
 	exit 0
+fi
+
+# Edits are made locally and published with tools/data-sync/publish.py: the import would
+# throw away whatever has not been published yet. --force imports anyway.
+if [ "${1:-}" != "--force" ] && ! python3 tools/data-sync/publish.py --check; then
+	echo "Lokalna baza ma zmiany, których nie ma na produkcji (wyżej). Opublikuj je albo uruchom z --force." >&2
+	exit 1
 fi
 
 # public.admins refers to auth.users, which differ between the databases: it stays local
