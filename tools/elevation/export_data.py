@@ -19,6 +19,7 @@ import json
 import numpy as np
 from pyproj import Transformer
 from shapely.geometry import LineString
+from shapely.ops import substring
 from shapely.strtree import STRtree
 from skimage.measure import approximate_polygon
 
@@ -34,6 +35,7 @@ ROUNDING_STEPS = 4  # jak ROUNDING_STEPS w TatraRidges.FrontEnd/src/store/ridge-
 MIN_PROGRESS = 2  # m: o tyle co najmniej kolejny wierzchołek musi być dalej wzdłuż prostej
 MAX_TURN = 90  # stopni: ostrzejszy skręt na wierzchołku linii usuwa ten wierzchołek
 SAME_PLACE = 1e-6  # stopnia (ok. 0,1 m), jak w aplikacji (ridge-geometry.ts)
+SHARED_GAP = 5  # m: dwie linie ze wspólnego punktu bliżej siebie niż tyle biegną jeszcze razem (crossing)
 
 to_pl = Transformer.from_crs("EPSG:4326", CRS, always_xy=True)
 to_wgs = Transformer.from_crs(CRS, "EPSG:4326", always_xy=True)
@@ -105,8 +107,21 @@ def smoothed(line, tolerance=LINE_SMOOTHING):
     return no_sharp_turns(forward_only(approximate_polygon(xy, tolerance=tolerance)))
 
 
+def beyond_shared(line, other, from_start):
+    """Część linii za odcinkiem, który od wspólnego końca biegnie razem z drugą linią (w odległości SHARED_GAP m)."""
+    length = line.length
+    s = 0.0
+    while s < length and other.distance(line.interpolate(s if from_start else length - s)) <= SHARED_GAP:
+        s += 1.0
+    if s >= length:
+        return None
+    return substring(line, s, length) if from_start else substring(line, 0, length - s)
+
+
 def crossing(shapes, ends):
-    """Pary grani, których linie przecinają się gdzie indziej niż we wspólnym punkcie."""
+    """Pary grani, których linie przecinają się gdzie indziej niż we wspólnym punkcie. ends: {id: (PointId1, PointId2)}.
+    Dwie grani ze wspólnym punktem mogą od niego biec razem, aż grań się rozdzieli (Brdarowy Przechód i Turkowa
+    Przełęcz od Wielkiej Kopy Koprowej): taki wspólny odcinek nie jest przecięciem, przecięcie dalej już tak."""
     ids = list(shapes)
     tree = STRtree([shapes[i] for i in ids])
     pairs = set()
@@ -115,11 +130,17 @@ def crossing(shapes, ends):
             other = ids[j]
             if other <= rid:
                 continue
-            common = ends[rid] & ends[other]
+            common = set(ends[rid]) & set(ends[other])
             touch = shapes[rid].intersection(shapes[other])
             # Wspólny punkt końcowy nie jest przecięciem; wszystko poza nim jest
             if common and touch.geom_type == "Point":
                 continue
+            if len(common) == 1:
+                (c,) = common
+                a = beyond_shared(shapes[rid], shapes[other], ends[rid][0] == c)
+                b = beyond_shared(shapes[other], shapes[rid], ends[other][0] == c)
+                if a is None or b is None or not a.intersects(b):
+                    continue
             pairs.add((rid, other))
     return pairs
 
@@ -139,7 +160,7 @@ def main():
     lines = {
         r["id"]: smoothed(r["line"], LINE_SMOOTHING_HINT if r.get("hint") else LINE_SMOOTHING) for r in ridges
     }
-    ends = {r["id"]: {r["pointId1"], r["pointId2"]} for r in data["ridges"]}
+    ends = {r["id"]: (r["pointId1"], r["pointId2"]) for r in data["ridges"]}
     shapes = {
         r["id"]: LineString(rounded(lines[r["id"]]) if r["id"] in lines else [xy_of(r["pointId1"]), xy_of(r["pointId2"])])
         for r in data["ridges"]

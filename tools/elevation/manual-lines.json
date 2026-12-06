@@ -615,5 +615,29 @@
 			[49.166222, 20.131472]
 		],
 		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"547": {
+		"name": "Wielka Kopa Koprowa – Turkowa Przełęcz",
+		"line": [
+			[49.200667, 19.973889],
+			[49.199696, 19.971825],
+			[49.198798, 19.969572],
+			[49.19788, 19.96896],
+			[49.196752, 19.969078]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"546": {
+		"name": "Brdarowy Przechód – Wielka Kopa Koprowa",
+		"line": [
+			[49.198009, 19.949907],
+			[49.198672, 19.9563],
+			[49.198349, 19.959283],
+			[49.197733, 19.961879],
+			[49.198293, 19.965506],
+			[49.19835, 19.968853],
+			[49.200667, 19.973889]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
 	}
 }
