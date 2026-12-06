@@ -1,10 +1,9 @@
-import L from "leaflet"
 import { ConnectionPoints, MountainPoint } from "../../types"
 
 export const PEAK = 1
 export const PASS = 2
 
-const SIZE = 20
+export const SYMBOL_SIZE = 20
 
 const SYMBOL_COLOR = "#222"
 
@@ -43,38 +42,74 @@ export const ridgeAngles = (connections: ConnectionPoints[]) => {
 	return angles
 }
 
+// The symbols are drawn in a 20 × 20 box: as SVG in the point search list,
+// on the canvas on the map (PointSymbolsLayer.tsx).
+const PEAK_PATH = "M10 2.5L18 16.5H2Z"
+
 // Drawn for a ridge running east-west: the arcs stand on the ridge
 // on both sides of the pass.
-export const passSvg = (color: string) => {
-	const arcs = "M5 3Q9.5 10 5 17M15 3Q10.5 10 15 17"
-	return `<path d="${arcs}" fill="none" stroke="white" stroke-width="5" stroke-linecap="round"/>
-<path d="${arcs}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round"/>`
-}
+const PASS_PATH = "M5 3Q9.5 10 5 17M15 3Q10.5 10 15 17"
+
+// A circle of radius 6 in the middle of the box
+const OTHER_PATH = "M16 10A6 6 0 0 1 4 10A6 6 0 0 1 16 10Z"
+
+export const passSvg = (color: string) =>
+	`<path d="${PASS_PATH}" fill="none" stroke="white" stroke-width="5" stroke-linecap="round"/>
+<path d="${PASS_PATH}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round"/>`
 
 export const peakSvg = (color: string) =>
-	`<path d="M10 2.5L18 16.5H2Z" fill="${color}" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>`
+	`<path d="${PEAK_PATH}" fill="${color}" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>`
 
 export const otherSvg = (color: string) =>
 	`<circle cx="10" cy="10" r="6" fill="none" stroke="white" stroke-width="5"/>
 <circle cx="10" cy="10" r="6" fill="none" stroke="${color}" stroke-width="2.5"/>`
 
-export const pointIcon = (pointTypeId: number, ridgeAngle: number) => {
-	let content: string
-	let rotation = 0
-	if (pointTypeId === PEAK) {
-		content = peakSvg(SYMBOL_COLOR)
-	} else if (pointTypeId === PASS) {
-		content = passSvg(SYMBOL_COLOR)
-		rotation = ridgeAngle
-	} else {
-		content = otherSvg(SYMBOL_COLOR)
-	}
+// Only a pass turns, along its ridge (degrees, clockwise).
+export const symbolRotation = (pointTypeId: number, ridgeAngle: number) =>
+	pointTypeId === PASS ? ridgeAngle : 0
 
-	return L.divIcon({
-		html: `<svg width="${SIZE}" height="${SIZE}" viewBox="0 0 20 20" style="display:block;transform:rotate(${rotation}deg)">${content}</svg>`,
-		className: "leaflet-div-icon",
-		iconSize: [SIZE, SIZE],
-		iconAnchor: [SIZE / 2, SIZE / 2],
-		tooltipAnchor: [SIZE / 2, 0],
-	})
+// Created on first use: Path2D is missing in the test environment.
+const paths = new Map<string, Path2D>()
+const path = (d: string) => {
+	let result = paths.get(d)
+	if (result === undefined) {
+		result = new Path2D(d)
+		paths.set(d, result)
+	}
+	return result
+}
+
+// Draws a point's symbol centred at (x, y), as the SVG symbols above look.
+export const drawPointSymbol = (
+	ctx: CanvasRenderingContext2D,
+	x: number,
+	y: number,
+	pointTypeId: number,
+	rotation: number
+) => {
+	ctx.save()
+	ctx.translate(x, y)
+	if (rotation !== 0) {
+		ctx.rotate((rotation * Math.PI) / 180)
+	}
+	ctx.translate(-SYMBOL_SIZE / 2, -SYMBOL_SIZE / 2)
+	ctx.lineCap = "round"
+	ctx.lineJoin = "round"
+	if (pointTypeId === PEAK) {
+		const peak = path(PEAK_PATH)
+		ctx.fillStyle = SYMBOL_COLOR
+		ctx.fill(peak)
+		ctx.strokeStyle = "white"
+		ctx.lineWidth = 1.5
+		ctx.stroke(peak)
+	} else {
+		const symbol = path(pointTypeId === PASS ? PASS_PATH : OTHER_PATH)
+		ctx.strokeStyle = "white"
+		ctx.lineWidth = 5
+		ctx.stroke(symbol)
+		ctx.strokeStyle = SYMBOL_COLOR
+		ctx.lineWidth = 2.5
+		ctx.stroke(symbol)
+	}
+	ctx.restore()
 }

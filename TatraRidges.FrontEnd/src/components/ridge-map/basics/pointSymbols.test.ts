@@ -1,5 +1,5 @@
 import { ConnectionPoints, MountainPoint } from "../../types"
-import { pointIcon, ridgeAngles } from "./pointSymbols"
+import { ridgeAngles, symbolRotation } from "./pointSymbols"
 
 const point = (id: number, latitude: number, longitude: number) =>
 	({ id, latitude, longitude, name: `${id}`, pointTypeId: 2 }) as MountainPoint
@@ -61,13 +61,10 @@ describe("ridgeAngles", () => {
 	})
 })
 
-describe("pointIcon", () => {
-	const html = (pointTypeId: number, angle: number) =>
-		pointIcon(pointTypeId, angle).options.html as string
-
+describe("symbolRotation", () => {
 	test("only a pass is rotated", () => {
-		expect(html(2, 30)).toContain("rotate(30deg)")
-		expect(html(1, 30)).toContain("rotate(0deg)")
-		expect(html(3, 30)).toContain("rotate(0deg)")
+		expect(symbolRotation(2, 30)).toBe(30)
+		expect(symbolRotation(1, 30)).toBe(0)
+		expect(symbolRotation(3, 30)).toBe(0)
 	})
 })

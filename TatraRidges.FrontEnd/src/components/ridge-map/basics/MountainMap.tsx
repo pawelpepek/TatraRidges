@@ -37,7 +37,7 @@ const MountainMap: React.FC<React.PropsWithChildren> = props => {
 	}, [])
 
 	// The map is passed to the ref once it exists, before its layers are added,
-	// so the pane used by PointSymbol is ready in time.
+	// so the pane used by PointSymbolsLayer is ready in time.
 	const onMapCreated = useCallback((m: Map | null) => {
 		if (m === null) {
 			return

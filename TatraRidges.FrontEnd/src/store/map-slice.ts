@@ -1,4 +1,4 @@
-import { createSlice, Draft } from "@reduxjs/toolkit"
+import { createSlice, Draft, original } from "@reduxjs/toolkit"
 
 import {
 	MountainPoint,
@@ -104,22 +104,26 @@ const pointsSlice = createSlice({
 
 		replaceConnections(state, actions) {
 			const connectionsData = actions.payload.data as ConnectionData[]
-			state.connections = []
+			// The points as they are, not as drafts: a search through the drafts
+			// for every ridge took most of the page start.
+			const points = new Map(
+				(original(state.points) ?? state.points).map(p => [p.id, p])
+			)
+			const connections: ConnectionPoints[] = []
 
-			if (state.points.length > 0) {
-				for (const c of connectionsData) {
-					const point1 = state.points.find(p => p.id === c.pointId1)
-					const point2 = state.points.find(p => p.id === c.pointId2)
+			for (const c of connectionsData) {
+				const point1 = points.get(c.pointId1)
+				const point2 = points.get(c.pointId2)
 
-					if (point1 != undefined && point2 != undefined) {
-						state.connections.push({
-							id: c.id,
-							point1,
-							point2,
-						})
-					}
+				if (point1 !== undefined && point2 !== undefined) {
+					connections.push({
+						id: c.id,
+						point1,
+						point2,
+					})
 				}
 			}
+			state.connections = connections
 		},
 		connectRidgePoints(state, actions) {
 			const point1 = state.points.find(p => p.id === actions.payload.pointId1)
