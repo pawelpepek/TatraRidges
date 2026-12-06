@@ -24,7 +24,7 @@ const setup = () => {
 	const store = configureStore({
 		reducer: { map: mapReducer, center: centerReducer },
 	})
-	store.dispatch(pointsActions.replacePoints({ data: [swinica, zawrat, kozi] }))
+	store.dispatch(pointsActions.replacePoints([swinica, zawrat, kozi]))
 	render(
 		<Provider store={store}>
 			<PointsLabels deleteVisible={false} />

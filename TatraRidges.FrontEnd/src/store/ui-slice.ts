@@ -26,7 +26,7 @@ const uiSlice = createSlice({
 		setAdminPartVisible(state, action) {
 			state.visibleAdminPart = action.payload
 		},
-		setRouteVisible(state, action) {
+		setRouteVisible(state) {
 			state.visiblePanel = "route"
 		},
 		setRoutePartVisible(state, action) {

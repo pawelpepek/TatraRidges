@@ -7,15 +7,15 @@ import {
 	deletePoint,
 	movePoint,
 	NotFoundError,
+	RouteCreateResult,
 	TatraData,
 } from "../domain"
-import type { RequestProps } from "./local-api"
 import type { DataVersions } from "../data-version"
 import { RidgeGeometry } from "./ridge-geometry"
 
 // The admin's writes (development build only, loaded on demand by app-data.ts): the
 // commands of src/domain change the data in memory, then the dev server saves the files
-// (POST /__data, data-files.ts). Results are those of the old API.
+// (POST /__data, data-files.ts).
 
 type LatLng = [number, number]
 
@@ -73,92 +73,107 @@ const ridgeName = (data: TatraData, id: number) => {
 	return `${name(ridge.pointId1)} – ${name(ridge.pointId2)}`
 }
 
-interface Change {
+// The admin's writes, built by the actions in the production build too (this module is
+// not: app-data.ts loads it only in the development build).
+export type AdminWrite =
+	| { kind: "movePoint"; id: number; coordinates: Coordinates }
+	| { kind: "deletePoint"; id: number }
+	| { kind: "addConnection"; pointId1: number; pointId2: number }
+	| { kind: "addRoute"; route: AddRouteInput }
+	| { kind: "setRidgeLine"; id: number; line: LatLng[] }
+
+export interface AdminWriteResults {
+	movePoint: void
+	deletePoint: void
+	// the new ridge's id
+	addConnection: number
+	addRoute: RouteCreateResult
+	setRidgeLine: void
+}
+
+interface Change<R> {
 	tatraData: TatraData
 	ridgeGeometry: RidgeGeometry[]
-	result: unknown
+	result: R
 	files: DataFilesChange
 }
 
-const apply = (
-	props: RequestProps,
-	data: TatraData,
-	geometry: RidgeGeometry[]
-): Change => {
-	const id = Number(props.pathPart)
-	switch (`${props.method} ${props.location}`) {
-		case "PUT point/": {
-			const points = movePoint(data.points, id, props.body as Coordinates)
-			const point = points.find(p => p.id === id)!
-			// The lines of its ridges no longer end at the point; tools/elevation computes them again.
-			const touching = new Set(
-				data.ridges
-					.filter(r => r.pointId1 === id || r.pointId2 === id)
-					.map(r => r.id)
-			)
-			const tatraData = { ...data, points }
-			const ridgeGeometry = withoutRidges(geometry, touching)
-			return {
+type Apply = {
+	[K in AdminWrite["kind"]]: (
+		write: Extract<AdminWrite, { kind: K }>,
+		data: TatraData,
+		geometry: RidgeGeometry[]
+	) => Change<AdminWriteResults[K]>
+}
+
+const apply: Apply = {
+	movePoint: ({ id, coordinates }, data, geometry) => {
+		const points = movePoint(data.points, id, coordinates)
+		const point = points.find(p => p.id === id)!
+		// The lines of its ridges no longer end at the point; tools/elevation computes them again.
+		const touching = new Set(
+			data.ridges
+				.filter(r => r.pointId1 === id || r.pointId2 === id)
+				.map(r => r.id)
+		)
+		const tatraData = { ...data, points }
+		const ridgeGeometry = withoutRidges(geometry, touching)
+		return {
+			tatraData,
+			ridgeGeometry,
+			result: undefined,
+			files: {
 				tatraData,
 				ridgeGeometry,
-				result: true,
-				files: {
-					tatraData,
-					ridgeGeometry,
-					manualPoint: { id, name: point.name, position: [point.lat, point.lng] },
-				},
-			}
+				manualPoint: { id, name: point.name, position: [point.lat, point.lng] },
+			},
 		}
-		case "DELETE point/": {
-			const tatraData = { ...data, ...deletePoint(data, id) }
-			const kept = new Set(tatraData.ridges.map(r => r.id))
-			const removed = new Set(data.ridges.map(r => r.id).filter(r => !kept.has(r)))
-			const ridgeGeometry = withoutRidges(geometry, removed)
-			return {
-				tatraData,
+	},
+	deletePoint: ({ id }, data, geometry) => {
+		const tatraData = { ...data, ...deletePoint(data, id) }
+		const kept = new Set(tatraData.ridges.map(r => r.id))
+		const removed = new Set(data.ridges.map(r => r.id).filter(r => !kept.has(r)))
+		const ridgeGeometry = withoutRidges(geometry, removed)
+		return {
+			tatraData,
+			ridgeGeometry,
+			result: undefined,
+			files: { tatraData, ridgeGeometry },
+		}
+	},
+	addConnection: ({ pointId1, pointId2 }, data, geometry) => {
+		const { ridges, ridge } = addConnection(data, pointId1, pointId2)
+		const tatraData = { ...data, ridges }
+		return {
+			tatraData,
+			ridgeGeometry: geometry,
+			result: ridge.id,
+			files: { tatraData },
+		}
+	},
+	addRoute: ({ route }, data, geometry) => {
+		const { ridges, result } = addRoute(data, route)
+		const tatraData = { ...data, ridges }
+		return {
+			tatraData,
+			ridgeGeometry: geometry,
+			result,
+			files: { tatraData },
+		}
+	},
+	setRidgeLine: ({ id, line }, data, geometry) => {
+		const ridgeGeometry = setRidgeLine(data, geometry, id, line)
+		const drawn = ridgeGeometry.find(g => g.id === id)!
+		return {
+			tatraData: data,
+			ridgeGeometry,
+			result: undefined,
+			files: {
 				ridgeGeometry,
-				result: true,
-				files: { tatraData, ridgeGeometry },
-			}
+				manualLine: { id, name: ridgeName(data, id), line: drawn.line },
+			},
 		}
-		case "POST connection": {
-			const body = props.body as { pointId1: number; pointId2: number }
-			const { ridges, ridge } = addConnection(data, body.pointId1, body.pointId2)
-			const tatraData = { ...data, ridges }
-			return {
-				tatraData,
-				ridgeGeometry: geometry,
-				result: ridge.id,
-				files: { tatraData },
-			}
-		}
-		case "POST route": {
-			const { ridges, result } = addRoute(data, props.body as AddRouteInput)
-			const tatraData = { ...data, ridges }
-			return {
-				tatraData,
-				ridgeGeometry: geometry,
-				result,
-				files: { tatraData },
-			}
-		}
-		case "PUT connection/line/": {
-			const { line } = props.body as { line: LatLng[] }
-			const ridgeGeometry = setRidgeLine(data, geometry, id, line)
-			const drawn = ridgeGeometry.find(g => g.id === id)!
-			return {
-				tatraData: data,
-				ridgeGeometry,
-				result: true,
-				files: {
-					ridgeGeometry,
-					manualLine: { id, name: ridgeName(data, id), line: drawn.line },
-				},
-			}
-		}
-		default:
-			throw new Error(`Nieznany zapis ${props.method} ${props.location}`)
-	}
+	},
 }
 
 // Saves the files; the dev server answers with the versions of the data files after the
@@ -180,13 +195,15 @@ const saveFiles = async (
 
 // Applies the write and saves the changed files; the data in memory changes only after
 // the files are saved.
-export const write = async (
-	props: RequestProps,
+export const write = async <W extends AdminWrite>(
+	write: W,
 	data: TatraData,
 	geometry: RidgeGeometry[],
 	base: DataVersions
 ) => {
-	const change = apply(props, data, geometry)
+	// TypeScript cannot tie the handler to the kind of a generic write.
+	const run = apply[write.kind] as Apply[W["kind"]]
+	const change = run(write as never, data, geometry)
 	const versions = await saveFiles({ ...change.files, base })
 	return { ...change, versions }
 }

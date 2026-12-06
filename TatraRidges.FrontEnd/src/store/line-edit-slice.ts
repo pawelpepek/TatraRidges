@@ -1,5 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit"
-import dataDispatcher from "./dispatch-actions"
+import { writeData } from "./app-data"
+import { pendingMessage, withNotifications } from "./with-notifications"
 import { ridgeGeometryActions } from "./ridge-geometry-slice"
 
 export type LatLng = [number, number]
@@ -63,14 +64,15 @@ export const lineEditActions = lineEditSlice.actions
 export const isDirty = (state: typeof initialState) =>
 	JSON.stringify(state.saved) !== JSON.stringify(state.draft)
 
-// Saves the drawn line (set_ridge_line); the map then shows it, without a profile.
+// Saves the drawn line; the map then shows it, without a profile.
 export const saveRidgeLine = (ridgeId: number, line: LatLng[]) =>
-	dataDispatcher(
-		{ method: "PUT", location: "connection/line/", pathPart: ridgeId, body: { line } },
-		[
-			() => ridgeGeometryActions.setDrawn({ id: ridgeId, line }),
-			() => lineEditActions.markSaved(),
-		]
+	withNotifications(
+		pendingMessage.update,
+		() => writeData({ kind: "setRidgeLine", id: ridgeId, line }),
+		(_, dispatch) => {
+			dispatch(ridgeGeometryActions.setDrawn({ id: ridgeId, line }))
+			dispatch(lineEditActions.markSaved())
+		}
 	)
 
 export default lineEditSlice.reducer

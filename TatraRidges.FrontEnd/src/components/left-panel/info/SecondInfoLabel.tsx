@@ -12,7 +12,7 @@ interface SecondInfoLabel {
 	rappeling: boolean
 	warningText: string
 	infoText: string
-	routeTime: Date
+	routeTime: string
 }
 const SecondInfoLabel: React.FC<SecondInfoLabel> = props => {
 	return (

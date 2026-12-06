@@ -1,6 +1,6 @@
 import { Mock } from "vitest"
 import { data } from "../domain/__fixtures__/scenarioData"
-import { AddRouteInput } from "../domain"
+import { AddRouteInput, getMountainPoints, getRidges, TatraData } from "../domain"
 import { RidgeGeometry } from "./ridge-geometry"
 import { dataVersion } from "../data-version"
 
@@ -29,8 +29,15 @@ const setup = async () => {
 	})
 	vi.stubGlobal("fetch", http)
 	const module = await import("./app-data")
-	return { fetch: module.fetchData, loadGeometry: module.loadRidgeGeometry, http }
+	return {
+		read: module.readData,
+		write: module.writeData,
+		loadGeometry: module.loadRidgeGeometry,
+		http,
+	}
 }
+
+const points = (data: TatraData) => getMountainPoints(data.points)
 
 afterEach(() => {
 	vi.unstubAllEnvs()
@@ -46,22 +53,22 @@ const saved = (http: Mock) =>
 		.filter(([url]) => url === "/__data")
 		.map(([, init]) => JSON.parse(init.body))
 
-describe("fetchData", () => {
+describe("app-data", () => {
 	it("answers reads from one load of the data file", async () => {
-		const { fetch, http } = await setup()
-		const points = await fetch({ method: "GET", location: "point" })
-		await fetch({ method: "GET", location: "connection" })
-		expect(points).toHaveLength(data.points.length)
+		const { read, write, http } = await setup()
+		const loaded = await read(points)
+		await read(getRidges)
+		expect(loaded).toHaveLength(data.points.length)
 		expect(loads(http, "/tatra-data.json")).toBe(1)
 	})
 
 	it("reports a failed read and tries again on the next one", async () => {
-		const { fetch, http } = await setup()
+		const { read, write, http } = await setup()
 		http.mockResolvedValueOnce(new Response(null, { status: 503 }))
-		await expect(fetch({ method: "GET", location: "point" })).rejects.toThrow(
+		await expect(read(points)).rejects.toThrow(
 			"Błąd odczytu danych: HTTP 503"
 		)
-		expect(await fetch({ method: "GET", location: "point" })).toHaveLength(
+		expect(await read(points)).toHaveLength(
 			data.points.length
 		)
 	})
@@ -75,14 +82,12 @@ describe("fetchData", () => {
 
 	describe("writes in the development build", () => {
 		it("moves a point, drops the lines of its ridges and records it as set by hand", async () => {
-			const { fetch, http } = await setup()
-			const result = await fetch({
-				method: "PUT",
-				location: "point/",
-				pathPart: 2,
-				body: { latitude: 49.2011111, longitude: 20.0111111 },
+			const { read, write, http } = await setup()
+			await write({
+				kind: "movePoint",
+				id: 2,
+				coordinates: { latitude: 49.2011111, longitude: 20.0111111 },
 			})
-			expect(result).toBe(true)
 
 			const [files] = saved(http)
 			expect(files.tatraData.points.find((p: any) => p.id === 2)).toMatchObject({
@@ -98,8 +103,8 @@ describe("fetchData", () => {
 			})
 
 			// The next reads use the changed data without loading the files again.
-			const points = (await fetch({ method: "GET", location: "point" })) as any[]
-			expect(points.find((p: any) => p.id === 2)).toMatchObject({
+			const moved = await read(points)
+			expect(moved.find(p => p.id === 2)).toMatchObject({
 				latitude: 49.201111,
 				longitude: 20.011111,
 			})
@@ -107,10 +112,8 @@ describe("fetchData", () => {
 		})
 
 		it("deletes a point with its ridges and their lines", async () => {
-			const { fetch, http } = await setup()
-			expect(
-				await fetch({ method: "DELETE", location: "point/", pathPart: 1 })
-			).toBe(true)
+			const { read, write, http } = await setup()
+			await write({ kind: "deletePoint", id: 1 })
 			const [files] = saved(http)
 			expect(files.tatraData.points.some((p: any) => p.id === 1)).toBe(false)
 			expect(files.tatraData.ridges.some((r: any) => r.id === 1)).toBe(false)
@@ -118,12 +121,8 @@ describe("fetchData", () => {
 		})
 
 		it("adds a ridge and returns its id", async () => {
-			const { fetch, http } = await setup()
-			const id = await fetch({
-				method: "POST",
-				location: "connection",
-				body: { pointId1: 6, pointId2: 10, ridge: true },
-			})
+			const { read, write, http } = await setup()
+			const id = await write({ kind: "addConnection", pointId1: 6, pointId2: 10 })
 			expect(id).toBe(11)
 			const [files] = saved(http)
 			expect(files.tatraData.ridges.at(-1)).toEqual({
@@ -136,7 +135,7 @@ describe("fetchData", () => {
 		})
 
 		it("adds a route", async () => {
-			const { fetch, http } = await setup()
+			const { read, write, http } = await setup()
 			const route: AddRouteInput = {
 				pointId1: 2,
 				pointId2: 1,
@@ -150,7 +149,7 @@ describe("fetchData", () => {
 				additionalDescriptions: [],
 			}
 			expect(
-				await fetch({ method: "POST", location: "route", body: route })
+				await write({ kind: "addRoute", route })
 			).toEqual({ routeId: 14, pointsRidge: null })
 			const [files] = saved(http)
 			const ridge = files.tatraData.ridges.find((r: any) => r.id === 1)
@@ -158,20 +157,13 @@ describe("fetchData", () => {
 		})
 
 		it("saves a ridge line drawn from either end, from PointId1 and without a profile", async () => {
-			const { fetch, http } = await setup()
-			const line = [
+			const { read, write, http } = await setup()
+			const line: [number, number][] = [
 				[49.2010004, 20.0099996],
 				[49.2004, 20.003],
 				[49.2, 20],
 			]
-			expect(
-				await fetch({
-					method: "PUT",
-					location: "connection/line/",
-					pathPart: 1,
-					body: { line },
-				})
-			).toBe(true)
+			await write({ kind: "setRidgeLine", id: 1, line })
 			const [files] = saved(http)
 			const drawn = {
 				id: 1,
@@ -188,41 +180,39 @@ describe("fetchData", () => {
 		})
 
 		it("refuses a line that does not end at the ridge's points", async () => {
-			const { fetch, http } = await setup()
-			const line = [
+			const { read, write, http } = await setup()
+			const line: [number, number][] = [
 				[49.2, 20],
 				[49.2011, 20.01],
 			]
-			await expect(
-				fetch({ method: "PUT", location: "connection/line/", pathPart: 1, body: { line } })
-			).rejects.toThrow("Linia musi zaczynać się i kończyć w punktach grani.")
+			await expect(write({ kind: "setRidgeLine", id: 1, line })).rejects.toThrow("Linia musi zaczynać się i kończyć w punktach grani.")
 			expect(saved(http)).toEqual([])
 		})
 
 		it("keeps the data unchanged when the files could not be saved", async () => {
-			const { fetch, loadGeometry, http } = await setup()
-			await fetch({ method: "GET", location: "point" })
+			const { read, write, loadGeometry, http } = await setup()
+			await read(points)
 			await loadGeometry()
 			http.mockImplementationOnce(
 				async () => new Response("Błąd zapisu danych: EACCES", { status: 500 })
 			)
 			await expect(
-				fetch({ method: "DELETE", location: "point/", pathPart: 1 })
+				write({ kind: "deletePoint", id: 1 })
 			).rejects.toThrow("Błąd zapisu danych: EACCES")
-			expect(await fetch({ method: "GET", location: "point" })).toHaveLength(
+			expect(await read(points)).toHaveLength(
 				data.points.length
 			)
 		})
 
 		it("sends the versions of the loaded files and then the ones the dev server returns", async () => {
-			const { fetch, http } = await setup()
+			const { read, write, http } = await setup()
 			http.mockImplementation(async (url: string, init?: RequestInit) => {
 				if (url.endsWith("/tatra-data.json")) return new Response(JSON.stringify(data))
 				if (url.endsWith("/ridge-geometry.json")) return new Response(JSON.stringify(geometry))
 				return Response.json({ tatraData: "t2", ridgeGeometry: "g2" })
 			})
-			await fetch({ method: "DELETE", location: "point/", pathPart: 1 })
-			await fetch({ method: "DELETE", location: "point/", pathPart: 6 })
+			await write({ kind: "deletePoint", id: 1 })
+			await write({ kind: "deletePoint", id: 6 })
 			const [first, second] = saved(http)
 			expect(first.base).toEqual({
 				tatraData: dataVersion(JSON.stringify(data)),
@@ -232,28 +222,24 @@ describe("fetchData", () => {
 		})
 
 		it("keeps the data when the files changed on disk since the page loaded them", async () => {
-			const { fetch, loadGeometry, http } = await setup()
-			await fetch({ method: "GET", location: "point" })
+			const { read, write, loadGeometry, http } = await setup()
+			await read(points)
 			await loadGeometry()
 			const stale =
 				"Pliki danych zmieniły się na dysku od wczytania strony (ridge-geometry.json), np. po przeliczeniu w tools/elevation. Odśwież stronę i powtórz zmianę."
 			http.mockImplementationOnce(async () => new Response(stale, { status: 409 }))
 			await expect(
-				fetch({ method: "DELETE", location: "point/", pathPart: 1 })
+				write({ kind: "deletePoint", id: 1 })
 			).rejects.toThrow("Odśwież stronę i powtórz zmianę.")
-			expect(await fetch({ method: "GET", location: "point" })).toHaveLength(
+			expect(await read(points)).toHaveLength(
 				data.points.length
 			)
 		})
 
 		it("passes domain errors to the notification", async () => {
-			const { fetch } = await setup()
+			const { read, write } = await setup()
 			await expect(
-				fetch({
-					method: "POST",
-					location: "connection",
-					body: { pointId1: 1, pointId2: 6, ridge: true },
-				})
+				write({ kind: "addConnection", pointId1: 1, pointId2: 6 })
 			).rejects.toThrow("powoduje zapętlenie grani")
 		})
 	})
@@ -265,16 +251,16 @@ describe("fetchData", () => {
 		}
 
 		it("still answers reads", async () => {
-			const { fetch } = await production()
-			expect(await fetch({ method: "GET", location: "point" })).toHaveLength(
+			const { read, write } = await production()
+			expect(await read(points)).toHaveLength(
 				data.points.length
 			)
 		})
 
 		it("refuses writes", async () => {
-			const { fetch, http } = await production()
+			const { read, write, http } = await production()
 			await expect(
-				fetch({ method: "DELETE", location: "point/", pathPart: 7 })
+				write({ kind: "deletePoint", id: 7 })
 			).rejects.toThrow("Edycja danych jest dostępna tylko w wersji deweloperskiej.")
 			expect(saved(http)).toEqual([])
 		})

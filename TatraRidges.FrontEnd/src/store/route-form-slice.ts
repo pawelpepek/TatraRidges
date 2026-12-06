@@ -1,4 +1,4 @@
-import { createSlice } from "@reduxjs/toolkit"
+import { createSlice, PayloadAction } from "@reduxjs/toolkit"
 import { fillObject, objectIsFilled } from "./filler"
 import { RouteType, Difficulty, Adjective, Guide } from "./routeTypes"
 
@@ -59,7 +59,7 @@ const routeFormSlice = createSlice({
 			fillObject(state, name, value)
 			state.isFilled = objectIsFilled(state, ["adjectives"])
 		},
-		clear(state, action) {
+		clear(state) {
 			if (state.clearAfterAdd) {
 				state.number = ""
 				state.adjectives = []
@@ -69,8 +69,11 @@ const routeFormSlice = createSlice({
 			state.routeTime = null
 			state.rappeling = false
 		},
-		setValuesContainer(state, action) {
-			state.containerValues = action.payload.data
+		setValuesContainer(
+			state,
+			action: PayloadAction<RouteFormValues["containerValues"]>
+		) {
+			state.containerValues = action.payload
 		},
 	},
 })

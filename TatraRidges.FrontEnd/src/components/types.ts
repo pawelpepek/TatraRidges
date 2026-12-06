@@ -5,7 +5,7 @@ export interface MountainPoint {
 	longitude: number
 	id: number
 	pointTypeId: number
-	evaluation: number
+	evaluation: number | null
 }
 
 export interface MountainPoints {
@@ -23,20 +23,6 @@ export interface RidgesData {
 	currentConnectionId?: number
 	currentPointId?: number
 	lastPointId?: number
-}
-
-export interface ConnectionData {
-	id: number
-	pointId1: number
-	pointId2: number
-	pointFrom: {
-		latitude: number
-		longitude: number
-	}
-	pointTo: {
-		latitude: number
-		longitude: number
-	}
 }
 
 export interface PositionZoomInfo {

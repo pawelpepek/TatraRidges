@@ -1,9 +1,13 @@
-import { createSlice, Draft, original } from "@reduxjs/toolkit"
+import { createSlice, Draft, original, PayloadAction } from "@reduxjs/toolkit"
 
+import type {
+	PointsRidgeDto,
+	RidgeAllInformation as RidgeAllInformationDto,
+	RouteSummary,
+} from "../domain"
 import {
 	MountainPoint,
 	ConnectionPoints,
-	ConnectionData,
 	Coordinates,
 } from "../components/types"
 
@@ -28,8 +32,8 @@ const pointsSlice = createSlice({
 	name: "points",
 	initialState,
 	reducers: {
-		replacePoints(state, actions) {
-			state.points = actions.payload.data
+		replacePoints(state, action: PayloadAction<MountainPoint[]>) {
+			state.points = action.payload
 			state.pointsOk = true
 		},
 		clearPoints(state, action) {
@@ -64,14 +68,16 @@ const pointsSlice = createSlice({
 				state.pointTo = tempPoint
 			}
 		},
-		deletePoint(state, actions) {
-			state.points = state.points.filter(p => p.id !== actions.payload.id)
+		deletePoint(state, action: PayloadAction<number>) {
+			state.points = state.points.filter(p => p.id !== action.payload)
 			state.pointTo = state.pointFrom
 			state.pointFrom = {} as MountainPoint
 		},
-		movePointById(state, actions) {
-			const id = actions.payload.id
-			const coordinates = actions.payload.body as Coordinates
+		movePointById(
+			state,
+			action: PayloadAction<{ id: number; coordinates: Coordinates }>
+		) {
+			const { id, coordinates } = action.payload
 
 			const point = state.points.find(p => p.id === id)
 
@@ -102,8 +108,8 @@ const pointsSlice = createSlice({
 			}
 		},
 
-		replaceConnections(state, actions) {
-			const connectionsData = actions.payload.data as ConnectionData[]
+		replaceConnections(state, action: PayloadAction<PointsRidgeDto[]>) {
+			const connectionsData = action.payload
 			// The points as they are, not as drafts: a search through the drafts
 			// for every ridge took most of the page start.
 			const points = new Map(
@@ -125,46 +131,38 @@ const pointsSlice = createSlice({
 			}
 			state.connections = connections
 		},
-		connectRidgePoints(state, actions) {
-			const point1 = state.points.find(p => p.id === actions.payload.pointId1)
-			const point2 = state.points.find(p => p.id === actions.payload.pointId2)
+		connectRidgePoints(
+			state,
+			action: PayloadAction<{ id: number; pointId1: number; pointId2: number }>
+		) {
+			const point1 = state.points.find(p => p.id === action.payload.pointId1)
+			const point2 = state.points.find(p => p.id === action.payload.pointId2)
 
 			if (point1 !== undefined && point2 !== undefined) {
 				const newConnection: ConnectionPoints = {
-					id: actions.payload.data,
+					id: action.payload.id,
 					point1,
 					point2,
 				}
 				state.connections.push(newConnection)
 			}
 		},
-		addRidgePoints(state, actions) {
-			if (actions.payload.data.pointsRidge !== null) {
-				const point1 = state.points.find(p => p.id === actions.payload.pointId1)
-				const point2 = state.points.find(p => p.id === actions.payload.pointId2)
-				console.log(actions.payload)
-				if (point1 !== undefined && point2 !== undefined) {
-					const newConnection: ConnectionPoints = {
-						id: actions.payload.data.pointsRidge.id,
-						point1,
-						point2,
-					}
-					state.connections.push(newConnection)
-				}
+		// The route found between the points: each section with its points and its
+		// first route chosen.
+		setRidgeInfo(state, action: PayloadAction<RidgeAllInformationDto>) {
+			const { initalRouteSummary, ridgesContainer } = action.payload
+			state.ridgeInfo = {
+				initalRouteSummary,
+				ridgesContainer: ridgesContainer.map(c => ({
+					...c,
+					point1: state.points.find(p => p.id === c.pointId1),
+					point2: state.points.find(p => p.id === c.pointId2),
+					selectedId: c.routes.length > 0 ? c.routes[0].id : -1,
+				})),
 			}
 		},
-		getRidge(state, actions) {
-			state.ridgeInfo = actions.payload.data
-			if (state.ridgeInfo !== ({} as RidgeAllInformation)) {
-				state.ridgeInfo.ridgesContainer.forEach(c => {
-					c.point1 = state.points.find(p => p.id === c.pointId1)
-					c.point2 = state.points.find(p => p.id === c.pointId2)
-					c.selectedId = c.routes.length > 0 ? c.routes[0].id : -1
-				})
-			}
-		},
-		getSummary(state, actions) {
-			state.ridgeInfo.initalRouteSummary = actions.payload.data
+		setRouteSummary(state, action: PayloadAction<RouteSummary>) {
+			state.ridgeInfo.initalRouteSummary = action.payload
 		},
 		clearRidge(state, actions) {
 			state.ridgeInfo = {} as RidgeAllInformation

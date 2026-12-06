@@ -22,9 +22,7 @@ const openLink = async (search: string) => {
 		store as unknown as Parameters<typeof startUrlSync>[0]
 	)
 	store.dispatch(
-		pointsActions.replacePoints({
-			data: [point(1, 49.2, 20.0), point(2, 49.21, 20.05)],
-		})
+		pointsActions.replacePoints([point(1, 49.2, 20.0), point(2, 49.21, 20.05)])
 	)
 	// restore() runs asynchronously once the points are loaded.
 	await new Promise(resolve => setTimeout(resolve, 0))

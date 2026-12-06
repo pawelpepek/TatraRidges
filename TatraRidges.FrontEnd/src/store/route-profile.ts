@@ -56,7 +56,11 @@ export const routeProfile = (
 			return
 		}
 		if (index === 0) {
-			points.push({ distance: 0, height: from.evaluation, name: from.name })
+			points.push({
+				distance: 0,
+				height: from.evaluation ?? 0,
+				name: from.name,
+			})
 		}
 		const oriented = orientedGeometry(
 			geometry[part.pointsConnectionId],
@@ -76,8 +80,11 @@ export const routeProfile = (
 			measured++
 		} else {
 			sectionSamples = [
-				{ distance: offset, height: from.evaluation },
-				{ distance: offset + distanceBetween(from, to), height: to.evaluation },
+				{ distance: offset, height: from.evaluation ?? 0 },
+				{
+					distance: offset + distanceBetween(from, to),
+					height: to.evaluation ?? 0,
+				},
 			]
 		}
 		// The first sample of a section is the last one of the previous section

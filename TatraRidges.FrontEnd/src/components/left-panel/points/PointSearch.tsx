@@ -150,7 +150,7 @@ const PointSearch: React.FC<PointSearchProps> = props => {
 				onChange={changeHandler}
 				onKeyDown={keyDownHandler}
 			/>
-			{props.point.id >= 0 && props.point.evaluation > 0 && !open && (
+			{props.point.id >= 0 && (props.point.evaluation ?? 0) > 0 && !open && (
 				<p className={classes.evaluation}>{props.point.evaluation} m n.p.m.</p>
 			)}
 			{open && (
@@ -197,7 +197,7 @@ const PointSearch: React.FC<PointSearchProps> = props => {
 									</span>
 								)}
 							</span>
-							{m.point.evaluation > 0 && (
+							{(m.point.evaluation ?? 0) > 0 && (
 								<span className={classes["option-evaluation"]}>
 									{m.point.evaluation} m
 								</span>

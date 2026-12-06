@@ -1,7 +1,7 @@
 import classes from "./TimeLabel.module.css"
 
-const TimeLabel: React.FC<{ routeTime: Date }> = props => {
-	const parts = props.routeTime.toString().split(":")
+const TimeLabel: React.FC<{ routeTime: string }> = props => {
+	const parts = props.routeTime.split(":")
 	
 	const firstParts=parts[0].split(".")
 

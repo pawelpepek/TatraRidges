@@ -1,70 +1,32 @@
 import { MountainPoint } from "../components/types"
+import type {
+	AdjectiveDto,
+	DifficultyDto,
+	GuideDescriptionDto,
+	RidgeWithRoutesDto,
+	RouteDto,
+	RouteSummary as RouteSummaryDto,
+	RouteTypeDto,
+} from "../domain"
+
+// The results of src/domain as the store keeps them.
+export type RouteSummary = RouteSummaryDto
+export type Route = RouteDto
+export type Difficulty = DifficultyDto
+export type RouteType = RouteTypeDto
+export type GuideDescription = GuideDescriptionDto
+export type Adjective = AdjectiveDto
 
 export interface RidgeAllInformation {
 	initalRouteSummary: RouteSummary
 	ridgesContainer: RidgeWithRoutes[]
 }
 
-export interface RouteSummary extends RouteOptions {
-	isEmptyRoute: boolean
-	isConsistentDirection: boolean
-	maxDifficulty: Difficulty
-	avarageDifficulty: Difficulty
-	description: string
-	info: string
-	warning: string
-}
-
-export interface RidgeWithRoutes {
-	pointId1: number
-	pointId2: number
+// A section of the shown route, with its points and the chosen route.
+export interface RidgeWithRoutes extends RidgeWithRoutesDto {
 	point1?: MountainPoint
 	point2?: MountainPoint
-	pointsConnectionId: number
-	routes: Route[]
 	selectedId: number
-}
-
-export interface Difficulty {
-	text: string
-	value: number
-}
-
-export interface Route extends RouteOptions {
-	id: number
-	consistentDirection: boolean
-	difficultyValue: number
-	difficulty: string
-	routeType: RouteType
-	guideDescription: GuideDescription
-	descriptionAdjective: Adjective[]
-	warning: string
-	info: string
-}
-
-export interface RouteOptions {
-	routeTime: Date
-	rank: number
-	rappeling: boolean
-	description: string
-}
-
-export interface RouteType {
-	id: number
-	name: string
-	rank: number
-}
-
-export interface GuideDescription {
-	number: string
-	page: number
-	volume: number
-	guide: string
-}
-
-export interface Adjective {
-	id: string
-	text: string
 }
 
 export interface Guide {

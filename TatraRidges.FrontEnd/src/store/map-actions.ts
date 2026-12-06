@@ -1,110 +1,104 @@
-import { Coordinates } from "../components/types"
-import dataDispatcher from "./dispatch-actions"
+import {
+	Coordinates,
+	getMountainPoints,
+	getParameters as getRouteParameters,
+	getRidges,
+	getRouteBetweenPoints,
+	getRouteSummary,
+	RouteIdFrom,
+} from "../domain"
+import { readData, writeData } from "./app-data"
 import { pointsActions } from "./map-slice"
 import { uiActions } from "./ui-slice"
 import { routeFormActions } from "./route-form-slice"
-import { AddRoute, RouteIdFrom } from "./routeTypes"
+import { AddRoute } from "./routeTypes"
+import { pendingMessage, withNotifications } from "./with-notifications"
 
-export const movePoint = (id: number, coordinates: Coordinates) => {
-	const props = {
-		method: "PUT",
-		location: "point/",
-		pathPart: id,
-		body: coordinates,
-		addingInfo: { id },
-	}
-	return dataDispatcher(props, pointsActions.movePointById)
-}
+export const fetchPointsData = () =>
+	withNotifications(
+		pendingMessage.read,
+		() => readData(data => getMountainPoints(data.points)),
+		(points, dispatch) => dispatch(pointsActions.replacePoints(points)),
+		{ pendingInfo: true }
+	)
 
-export const fetchPointsData = () => {
-	const props = {
-		method: "GET",
-		location: "point",
-		pendingInfo: true,
-	}
-	return dataDispatcher(props, pointsActions.replacePoints)
-}
+export const fetchConnectionsData = () =>
+	withNotifications(
+		pendingMessage.read,
+		() => readData(getRidges),
+		(ridges, dispatch) => dispatch(pointsActions.replaceConnections(ridges)),
+		{ pendingInfo: true }
+	)
 
-export const deletePointById = (id: number) => {
-	const props = {
-		method: "DELETE",
-		location: "point/",
-		pathPart: id,
-		addingInfo: { id },
-	}
-	return dataDispatcher(props, pointsActions.deletePoint)
-}
+export const getRidge = (pointFrom: number, pointTo: number) =>
+	withNotifications(
+		pendingMessage.read,
+		() =>
+			readData(data => {
+				const info = getRouteBetweenPoints(data, pointFrom, pointTo)
+				if (info.ridgesContainer.length === 0) {
+					throw new Error("Brak wyników")
+				}
+				return info
+			}),
+		(info, dispatch) => {
+			dispatch(pointsActions.setRidgeInfo(info))
+			dispatch(uiActions.setRouteVisible())
+		}
+	)
 
-export const fetchConnectionsData = () => {
-	const props = {
-		method: "GET",
-		location: "connection",
-		pendingInfo: true,
-	}
-	return dataDispatcher(props, pointsActions.replaceConnections)
-}
+export const getSummaryForRoutes = (routes: RouteIdFrom[]) =>
+	withNotifications(
+		pendingMessage.add,
+		() => readData(data => getRouteSummary(data, routes)),
+		(summary, dispatch) => dispatch(pointsActions.setRouteSummary(summary))
+	)
 
-export const postConnectionRidge = (pointId1: number, pointId2: number) => {
-	const body = {
-		pointId1,
-		pointId2,
-		ridge: true,
-	}
-	const props = {
-		method: "POST",
-		location: "connection",
-		body,
-		addingInfo: { pointId1, pointId2 },
-	}
-	return dataDispatcher(props, pointsActions.connectRidgePoints)
-}
+export const getParameters = () =>
+	withNotifications(
+		pendingMessage.read,
+		() => readData(data => getRouteParameters(data.params)),
+		(parameters, dispatch) =>
+			dispatch(routeFormActions.setValuesContainer(parameters))
+	)
 
-export const getRidge = (pointFrom: number, pointTo: number) => {
-	const pathPart = `?from=${pointFrom}&to=${pointTo}`
-	const props = {
-		method: "GET",
-		location: "route",
-		pathPart,
-	}
-	return dataDispatcher(props, [
-		pointsActions.getRidge,
-		uiActions.setRouteVisible,
-	])
-}
+export const movePoint = (id: number, coordinates: Coordinates) =>
+	withNotifications(
+		pendingMessage.update,
+		() => writeData({ kind: "movePoint", id, coordinates }),
+		(_, dispatch) => dispatch(pointsActions.movePointById({ id, coordinates }))
+	)
 
-export const getParameters = () => {
-	const props = {
-		method: "GET",
-		location: "route/parameters",
-	}
-	return dataDispatcher(props, routeFormActions.setValuesContainer)
-}
+export const deletePointById = (id: number) =>
+	withNotifications(
+		pendingMessage.delete,
+		() => writeData({ kind: "deletePoint", id }),
+		(_, dispatch) => dispatch(pointsActions.deletePoint(id))
+	)
 
-export const getSummaryForRoutes = (routes: RouteIdFrom[]) => {
-	const props = {
-		method: "POST",
-		location: "route/parts",
-		body: routes,
-	}
-	return dataDispatcher(props, pointsActions.getSummary)
-}
+export const postConnectionRidge = (pointId1: number, pointId2: number) =>
+	withNotifications(
+		pendingMessage.add,
+		() => writeData({ kind: "addConnection", pointId1, pointId2 }),
+		(id, dispatch) =>
+			dispatch(pointsActions.connectRidgePoints({ id, pointId1, pointId2 }))
+	)
 
-export const postRouteRidge = (route: AddRoute) => {
-	const body = route
-	const pointId1 = route.pointId1
-	const pointId2 = route.pointId2
-
-	const props = {
-		method: "POST",
-		location: "route",
-		body,
-		addingInfo: {
-			pointId1,
-			pointId2,
-		},
-	}
-	return dataDispatcher(props, [
-		pointsActions.addRidgePoints,
-		routeFormActions.clear,
-	])
-}
+// A route between points with no ridge between them adds the ridge too.
+export const postRouteRidge = (route: AddRoute) =>
+	withNotifications(
+		pendingMessage.add,
+		() => writeData({ kind: "addRoute", route }),
+		({ pointsRidge }, dispatch) => {
+			if (pointsRidge !== null) {
+				dispatch(
+					pointsActions.connectRidgePoints({
+						id: pointsRidge.id,
+						pointId1: route.pointId1,
+						pointId2: route.pointId2,
+					})
+				)
+			}
+			dispatch(routeFormActions.clear())
+		}
+	)

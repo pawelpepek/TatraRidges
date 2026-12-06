@@ -1,7 +1,7 @@
-import { TatraData } from "../domain"
+import type { TatraData } from "../domain"
 import tatraDataUrl from "../data/tatra-data.json?url"
 import ridgeGeometryUrl from "../data/ridge-geometry.json?url"
-import { handleRequest, RequestProps } from "./local-api"
+import type { AdminWrite, AdminWriteResults } from "./data-admin"
 import { RidgeGeometry } from "./ridge-geometry"
 import { dataVersion, type DataFileName, type DataVersions } from "../data-version"
 
@@ -54,31 +54,26 @@ export const loadRidgeGeometry = () => {
 	return ridgeGeometry
 }
 
-const writes = [
-	"PUT point/",
-	"DELETE point/",
-	"POST connection",
-	"POST route",
-	"PUT connection/line/",
-]
+// A read, computed with src/domain from the data.
+export const readData = async <T>(query: (data: TatraData) => T): Promise<T> =>
+	query(await loadTatraData())
 
-export const fetchData = async (props: RequestProps) => {
-	if (writes.includes(`${props.method} ${props.location}`)) {
-		if (!admin) {
-			throw new Error("Edycja danych jest dostępna tylko w wersji deweloperskiej.")
-		}
-		// Without the geometry the write fails too: it saves the geometry file as well.
-		const change = await (await admin()).write(
-			props,
-			await loadTatraData(),
-			await loadRidgeGeometry(),
-			versions
-		)
-		tatraData = Promise.resolve(change.tatraData)
-		ridgeGeometry = Promise.resolve(change.ridgeGeometry)
-		versions = change.versions ?? versions
-		return change.result
+// The admin's write: the data in memory changes only after the dev server saved the files.
+export const writeData = async <W extends AdminWrite>(
+	write: W
+): Promise<AdminWriteResults[W["kind"]]> => {
+	if (!admin) {
+		throw new Error("Edycja danych jest dostępna tylko w wersji deweloperskiej.")
 	}
-
-	return handleRequest(props, await loadTatraData())
+	// Without the geometry the write fails too: it saves the geometry file as well.
+	const change = await (await admin()).write(
+		write,
+		await loadTatraData(),
+		await loadRidgeGeometry(),
+		versions
+	)
+	tatraData = Promise.resolve(change.tatraData)
+	ridgeGeometry = Promise.resolve(change.ridgeGeometry)
+	versions = change.versions ?? versions
+	return change.result
 }

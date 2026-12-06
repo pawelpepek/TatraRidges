@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit"
-import { fetchRidgeGeometry } from "./dispatch-actions"
+import { loadRidgeGeometry as loadGeometryFile } from "./app-data"
 import { RidgeGeometry } from "./ridge-geometry"
 import type { AppDispatch } from "./index"
 
@@ -30,7 +30,7 @@ export const ridgeGeometryActions = ridgeGeometrySlice.actions
 // Loaded once in the background; without it ridges are drawn straight, as before.
 export const loadRidgeGeometry = () => async (dispatch: AppDispatch) => {
 	try {
-		dispatch(ridgeGeometryActions.replace(await fetchRidgeGeometry()))
+		dispatch(ridgeGeometryActions.replace(await loadGeometryFile()))
 	} catch (error) {
 		console.warn("Brak linii i profili grani:", error)
 	}
