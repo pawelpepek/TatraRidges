@@ -93,5 +93,401 @@
 			[49.159669, 20.012204]
 		],
 		"reason": "Narysowana ręcznie w panelu administratora (2026-11-08)."
+	},
+	"19": {
+		"name": "Teriańska Przełęcz Niżnia – Garajowa Strażnica",
+		"line": [
+			[49.17372, 20.016813],
+			[49.17422, 20.016242],
+			[49.174458, 20.015491],
+			[49.174981, 20.013943],
+			[49.175234, 20.011917],
+			[49.177025, 20.010116],
+			[49.176983, 20.007724],
+			[49.178365, 20.007005],
+			[49.178716, 20.006436],
+			[49.178898, 20.005739],
+			[49.179472, 20.0055]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"18": {
+		"name": "Teriańska Przełęcz Wyżnia – Teriańska Przełęcz Niżnia",
+		"line": [
+			[49.171604, 20.024643],
+			[49.17173, 20.023463],
+			[49.173722, 20.018914],
+			[49.173575, 20.018227],
+			[49.173533, 20.017809],
+			[49.17372, 20.016813]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"17": {
+		"name": "Hruby Wierch – Teriańska Przełęcz Wyżnia",
+		"line": [
+			[49.170769, 20.026949],
+			[49.171274, 20.025759],
+			[49.171604, 20.024643]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"630": {
+		"name": "Przełączka nad Wielkim Ogrodem – Hruby Wierch",
+		"line": [
+			[49.171611, 20.030806],
+			[49.170958, 20.029106],
+			[49.170769, 20.026949]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"624": {
+		"name": "Przełęcz nad Czerwonym Żlebem – Szatan",
+		"line": [
+			[49.160667, 20.054111],
+			[49.161656, 20.053396],
+			[49.162414, 20.053214],
+			[49.16314, 20.052806]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"584": {
+		"name": "Przełęcz nad Szerokim Żlebem – Pośrednia Baszta",
+		"line": [
+			[49.157306, 20.054833],
+			[49.158927, 20.054619],
+			[49.160361, 20.055]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"582": {
+		"name": "Przełęcz nad Skokiem – Mała Baszta",
+		"line": [
+			[49.152806, 20.058103],
+			[49.153454, 20.058256],
+			[49.153868, 20.057806],
+			[49.154261, 20.057645],
+			[49.154998, 20.057398],
+			[49.155806, 20.057556]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"602": {
+		"name": "Koprowy Wierch – Przełączka pod Palcem",
+		"line": [
+			[49.182349, 20.048214],
+			[49.182533, 20.045908],
+			[49.182868, 20.044781],
+			[49.18312, 20.041797],
+			[49.183835, 20.040135],
+			[49.18399, 20.039052],
+			[49.184308, 20.038083],
+			[49.184509, 20.034578],
+			[49.185616, 20.03202]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"461": {
+		"name": "Świnica – Walentkowa Przełęcz",
+		"line": [
+			[49.219417, 20.009306],
+			[49.217716, 20.008636],
+			[49.216026, 20.009014]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"462": {
+		"name": "Walentkowa Przełęcz – Walentkowy Wierch",
+		"line": [
+			[49.216026, 20.009014],
+			[49.215705, 20.008893],
+			[49.215362, 20.008668],
+			[49.21471, 20.008035],
+			[49.214521, 20.007595],
+			[49.214177, 20.007219],
+			[49.213743, 20.007133],
+			[49.213413, 20.006812]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"519": {
+		"name": "Gładka Przełęcz – Walentkowy Wierch",
+		"line": [
+			[49.207925, 20.012562],
+			[49.209295, 20.012057],
+			[49.210855, 20.009805],
+			[49.212159, 20.007005],
+			[49.212761, 20.00649],
+			[49.213413, 20.006812]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"479": {
+		"name": "Mały Kozi Wierch – Zawrat",
+		"line": [
+			[49.219055, 20.01968],
+			[49.219482, 20.017948],
+			[49.219111, 20.016417]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"482": {
+		"name": "Zmarzła Przełęcz – Mały Kozi Wierch",
+		"line": [
+			[49.219639, 20.023083],
+			[49.219653, 20.021312],
+			[49.218831, 20.020351],
+			[49.219055, 20.01968]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"489": {
+		"name": "Zadni Granat – Przełączka nad Dolinką Buczynową",
+		"line": [
+			[49.224752, 20.03255],
+			[49.22431, 20.032421],
+			[49.223876, 20.032818],
+			[49.223617, 20.033065],
+			[49.223329, 20.033044],
+			[49.222972, 20.032936],
+			[49.222636, 20.032969],
+			[49.220603, 20.03395]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"490": {
+		"name": "Pośredni Granat – Zadni Granat",
+		"line": [
+			[49.225694, 20.032727],
+			[49.225221, 20.032464],
+			[49.224752, 20.03255]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"497": {
+		"name": "Żółta Turnia – Żółta Przełęcz",
+		"line": [
+			[49.234476, 20.02901],
+			[49.232907, 20.029031],
+			[49.231331, 20.02887],
+			[49.230341, 20.03052]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"596": {
+		"name": "Pościel Jasińskiego – Przełęcz Nowickiego",
+		"line": [
+			[49.227341, 20.036983],
+			[49.227379, 20.037668],
+			[49.227253, 20.038392]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"501": {
+		"name": "Mała Buczynowa Przełączka – Mała Buczynowa Turnia",
+		"line": [
+			[49.227464, 20.04424],
+			[49.227561, 20.043612],
+			[49.227404, 20.043002]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"506": {
+		"name": "Waksmundzki Wierch – Krzyżne",
+		"line": [
+			[49.231944, 20.046944],
+			[49.230273, 20.047517],
+			[49.22946, 20.047292],
+			[49.228654, 20.047286]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"508": {
+		"name": "Wielka Koszysta – Mała Koszysta",
+		"line": [
+			[49.23531, 20.049448],
+			[49.236918, 20.049623],
+			[49.241853, 20.047667],
+			[49.242841, 20.049891],
+			[49.243744, 20.053503]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"574": {
+		"name": "Mięguszowiecki Szczyt Pośredni – Mięguszowiecka Przełęcz pod Chłopkiem",
+		"line": [
+			[49.184859, 20.061916],
+			[49.184551, 20.063106],
+			[49.183607, 20.065257]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"572": {
+		"name": "Mięguszowiecka Przełęcz Wyżnia – Mięguszowiecki Szczyt",
+		"line": [
+			[49.1855, 20.061139],
+			[49.186121, 20.060681],
+			[49.186865, 20.060177],
+			[49.187028, 20.059333]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"571": {
+		"name": "Mięguszowiecki Szczyt – Hińczowa Przełęcz",
+		"line": [
+			[49.187028, 20.059333],
+			[49.187657, 20.057452],
+			[49.187594, 20.056905],
+			[49.187622, 20.0564],
+			[49.187726, 20.055347]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"570": {
+		"name": "Hińczowa Przełęcz – Cubryna",
+		"line": [
+			[49.187726, 20.055347],
+			[49.187888, 20.054555],
+			[49.187811, 20.053707]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"566": {
+		"name": "Przełączka pod Zadnim Mnichem – Cubryna",
+		"line": [
+			[49.189403, 20.05051],
+			[49.188442, 20.051465],
+			[49.187994, 20.053042],
+			[49.187811, 20.053707]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"593": {
+		"name": "Czarnostawiańska Przełęcz – Mięguszowiecki Szczyt Czarny",
+		"line": [
+			[49.181414, 20.068596],
+			[49.182019, 20.067751],
+			[49.182828, 20.067459]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"669": {
+		"name": "Hińczowa Turnia – Mała Wołowa Szczerbina",
+		"line": [
+			[49.181006, 20.068903],
+			[49.180715, 20.069404],
+			[49.180511, 20.070015],
+			[49.180281, 20.07144]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"667": {
+		"name": "Hińczowa Turnia – Wołowcowa Przełęcz",
+		"line": [
+			[49.181006, 20.068903],
+			[49.180189, 20.069286],
+			[49.177351, 20.06811]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"579": {
+		"name": "Rysy – Żabia Przełęcz",
+		"line": [
+			[49.179306, 20.088444],
+			[49.179652, 20.085431],
+			[49.179465, 20.082528],
+			[49.178982, 20.081581],
+			[49.178919, 20.080428]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"576": {
+		"name": "Przełęcz pod Rysami – Rysy",
+		"line": [
+			[49.181795, 20.087932],
+			[49.18075, 20.088147],
+			[49.17971, 20.087999],
+			[49.179306, 20.088444]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"678": {
+		"name": "Ciężka Przełączka – Niżnie Rysy",
+		"line": [
+			[49.18664, 20.0879],
+			[49.186031, 20.087337],
+			[49.184957, 20.087085],
+			[49.183901, 20.087226],
+			[49.183361, 20.088028]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"687": {
+		"name": "Mały Młynarz – Młynarz",
+		"line": [
+			[49.199093, 20.101912],
+			[49.195293, 20.101064],
+			[49.194344, 20.10244],
+			[49.193361, 20.102611]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"692": {
+		"name": "Skoruszowa Turnia – Wyżnia Skoruszowa Przełęcz",
+		"line": [
+			[49.202878, 20.098093],
+			[49.202345, 20.098983],
+			[49.200928, 20.098635]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"701": {
+		"name": "Przełączka pod Żabią Czubą – Żabi Szczyt Niżni",
+		"line": [
+			[49.197312, 20.086156],
+			[49.196632, 20.085379],
+			[49.196142, 20.084277]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"700": {
+		"name": "Owcza Przełęcz – Żabi Szczyt Niżni",
+		"line": [
+			[49.194508, 20.084665],
+			[49.19476, 20.084681],
+			[49.194935, 20.084349],
+			[49.195335, 20.084488],
+			[49.196142, 20.084277]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"699": {
+		"name": "Białczańska Przełęcz – Owcza Przełęcz",
+		"line": [
+			[49.192735, 20.084807],
+			[49.193175, 20.084574],
+			[49.193617, 20.084596],
+			[49.194508, 20.084665]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"698": {
+		"name": "Białczańska Przełęcz – Żabie Wrótka",
+		"line": [
+			[49.192735, 20.084807],
+			[49.192124, 20.085025],
+			[49.191591, 20.085776],
+			[49.190259, 20.085933]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"695": {
+		"name": "Żabie Wrótka – Żabi Mnich",
+		"line": [
+			[49.190259, 20.085933],
+			[49.189712, 20.086023],
+			[49.189171, 20.085841]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
 	}
 }
