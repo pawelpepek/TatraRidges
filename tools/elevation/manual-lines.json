@@ -489,5 +489,131 @@
 			[49.189171, 20.085841]
 		],
 		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"1034": {
+		"name": "Przełęcz Stolarczyka – Barania Kazalnica",
+		"line": [
+			[49.204413, 20.198783],
+			[49.204028, 20.19756],
+			[49.203349, 20.197247]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"1115": {
+		"name": "Niżnia Bździochowa Brama – Bździochowa Kopa",
+		"line": [
+			[49.217808, 20.178159],
+			[49.217268, 20.179889],
+			[49.217569, 20.182056]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"920": {
+		"name": "Jaworowa Przełęcz – Mały Ostry Szczyt",
+		"line": [
+			[49.188381, 20.172216],
+			[49.18852, 20.174182],
+			[49.188721, 20.175079]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"876": {
+		"name": "Rozdziele – Mały Jaworowy Szczyt",
+		"line": [
+			[49.187839, 20.164912],
+			[49.187482, 20.164386],
+			[49.188176, 20.162916]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"877": {
+		"name": "Mały Jaworowy Szczyt – Wyżnia Rówienkowa Przełęcz",
+		"line": [
+			[49.188176, 20.162916],
+			[49.187952, 20.162004],
+			[49.187846, 20.161146],
+			[49.188494, 20.160069]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"875": {
+		"name": "Zawracik Rówienkowy – Mały Jaworowy Szczyt",
+		"line": [
+			[49.187278, 20.160728],
+			[49.187666, 20.160914],
+			[49.187952, 20.161822],
+			[49.188176, 20.162916]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"866": {
+		"name": "Świstowa Przełęcz – Złotnikowe Wrótka",
+		"line": [
+			[49.18523, 20.152689],
+			[49.185855, 20.154258],
+			[49.185602, 20.154784],
+			[49.185509, 20.155387]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"867": {
+		"name": "Złotnikowe Wrótka – Graniasta Turnia",
+		"line": [
+			[49.185509, 20.155387],
+			[49.185189, 20.156876],
+			[49.185389, 20.158335],
+			[49.185708, 20.15885]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"868": {
+		"name": "Mała Zbójnicka Bula – Świstowy Szczyt",
+		"line": [
+			[49.176688, 20.157446],
+			[49.176882, 20.156326],
+			[49.177103, 20.155352],
+			[49.177923, 20.154044],
+			[49.178495, 20.152459],
+			[49.181044, 20.14859],
+			[49.182868, 20.147392]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"796": {
+		"name": "Polski Grzebień – Mała Wysoka",
+		"line": [
+			[49.173425, 20.13994],
+			[49.173743, 20.142092],
+			[49.174304, 20.144044],
+			[49.175251, 20.14545]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"804": {
+		"name": "Kwietnikowa Przełączka – Staroleśny Szczyt",
+		"line": [
+			[49.170595, 20.155726],
+			[49.170958, 20.15532],
+			[49.171365, 20.155685]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"788": {
+		"name": "Litworowa Przełęcz – Niżnia Wysoka Gerlachowska",
+		"line": [
+			[49.170605, 20.130173],
+			[49.16959, 20.129635],
+			[49.168531, 20.129714]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
+	},
+	"784": {
+		"name": "Lawinowy Szczyt – Zadni Gerlach",
+		"line": [
+			[49.167047, 20.131492],
+			[49.166644, 20.131652],
+			[49.166222, 20.131472]
+		],
+		"reason": "Narysowana ręcznie w panelu administratora (2026-12-06)."
 	}
 }
