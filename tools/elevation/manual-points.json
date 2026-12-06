@@ -78,5 +78,30 @@
 		"name": "Piekielnikowa Przełączka",
 		"position": [49.164811, 20.051059],
 		"reason": "Wcięcie 2353,3 m (w bazie 2353 m) między poprawioną Piekielnikową Turnią a Diablowiną według LIDAR i pl.wikipedia, 2 m od współrzędnych z Wikipedii; poprzednie położenie 2360 m."
+	},
+	"1900": {
+		"name": "Pośrednia Jaworowa Turnia",
+		"position": [49.191394, 20.153872],
+		"reason": "Przesunięty ręcznie w panelu administratora (2026-12-06)."
+	},
+	"1854": {
+		"name": "Mała Kołowa Turnia",
+		"position": [49.217109, 20.198802],
+		"reason": "Wierzchołek 1977,2 m (w bazie 1977 m) na grzbiecie między Skrajną Kołową Ławką a Kołową Kazalnicą według LIDAR; poprzednie położenie (= współrzędne z Wikipedii) 55 m dalej poza granią, 1930 m."
+	},
+	"1535": {
+		"name": "Rozdziele",
+		"position": [49.187396, 20.164642],
+		"reason": "Najniższe miejsce grani między Jaworowym a Małym Jaworowym Szczytem według LIDAR (2294,4 m; pl.wikipedia: 2296 m), 35 m od współrzędnych z Wikipedii; poprzednie położenie 53 m dalej poza granią, 2231 m."
+	},
+	"1682": {
+		"name": "Wyżnia Rówienkowa Przełęcz",
+		"position": [49.188256, 20.160489],
+		"reason": "Wcięcie 2316,2 m (w bazie ok. 2315 m) między Małym Jaworowym Szczytem a Zadnią Jaworową Turnią według LIDAR; poprzednie położenie było wierzchołkiem Zadniej Jaworowej Turni."
+	},
+	"2005": {
+		"name": "Zadnia Jaworowa Turnia",
+		"position": [49.18844, 20.16015],
+		"reason": "Wierzchołek 2332,2 m (w bazie 2335 m) za Wyżnią Rówienkową Przełęczą, jak w pl.wikipedia (najwyższa z Jaworowych Turni); poprzednie położenie 76 m dalej na zboczu, 2192 m."
 	}
 }
