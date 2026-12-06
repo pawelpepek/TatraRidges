@@ -28,5 +28,55 @@
 		"name": "Przełęcz Szpara",
 		"position": [49.163803, 20.00811],
 		"reason": "Przesunięty ręcznie w panelu administratora (2026-11-08)."
+	},
+	"1071": {
+		"name": "Kaczy Szczyt",
+		"position": [49.166395, 20.118962],
+		"reason": "Wierzchołek 2401,6 m (w bazie 2402 m) według LIDAR i pl.wikipedia, 1 m od współrzędnych z Wikipedii; poprzednie położenie 103 m dalej na zboczu 2366 m."
+	},
+	"1083": {
+		"name": "Kopa Popradzka",
+		"position": [49.170975, 20.084125],
+		"reason": "Wierzchołek 2354,9 m (w bazie 2355 m) według LIDAR i pl.wikipedia, 1 m od współrzędnych z Wikipedii; poprzednie położenie 105 m dalej, 2343 m."
+	},
+	"1104": {
+		"name": "Mała Brdarowa Grapa",
+		"position": [49.190046, 19.928804],
+		"reason": "Wierzchołek 1721,7 m (w bazie 1722 m) według LIDAR i pl.wikipedia; poprzednie położenie 660 m dalej na stoku Wielkiej Brdarowej Grapy (1807 m), a na tym wierzchołku stała Brdarowa Dzwonnica."
+	},
+	"1039": {
+		"name": "Brdarowa Dzwonnica",
+		"position": [49.18875, 19.927083],
+		"reason": "Współrzędne z pl.wikipedia (poza zasięgiem modelu terenu); poprzednie położenie było wierzchołkiem Małej Brdarowej Grapy (1718 m, Dzwonnica ma 1701 m)."
+	},
+	"1129": {
+		"name": "Miedziane",
+		"position": [49.201967, 20.050789],
+		"reason": "Wierzchołek 2236,8 m (w bazie 2237 m) według LIDAR i pl.wikipedia, 1 m od współrzędnych z Wikipedii; poprzednie położenie 269 m dalej, 2218 m."
+	},
+	"1151": {
+		"name": "Pośrednia Magura Rycerowa",
+		"position": [49.207539, 19.960623],
+		"reason": "Wierzchołek 1933,0 m (w bazie 1933 m) według LIDAR i pl.wikipedia, 2 m od współrzędnych z Wikipedii; poprzednie położenie 100 m dalej, 1910 m."
+	},
+	"1289": {
+		"name": "Drobna Przełączka",
+		"position": [49.186973, 20.189342],
+		"reason": "Wcięcie 2296,8 m (w bazie 2296 m) według LIDAR i pl.wikipedia, 1 m od współrzędnych z Wikipedii; poprzednie położenie 92 m dalej (2310 m) zawracało grań przy Sokolej Turni."
+	},
+	"1516": {
+		"name": "Przełęcz nad Skokiem",
+		"position": [49.152806, 20.058103],
+		"reason": "Wcięcie 2175,8 m (w bazie 2176 m) według LIDAR i pl.wikipedia, 1 m od współrzędnych z Wikipedii; poprzednie położenie 56 m dalej, 2186 m."
+	},
+	"1881": {
+		"name": "Piekielnikowa Turnia",
+		"position": [49.164675, 20.051138],
+		"reason": "Wierzchołek 2370,2 m (w bazie 2370 m) według LIDAR i pl.wikipedia, 1 m od współrzędnych z Wikipedii; poprzednie położenie 19 m dalej na zboczu 2335 m."
+	},
+	"1440": {
+		"name": "Piekielnikowa Przełączka",
+		"position": [49.164811, 20.051059],
+		"reason": "Wcięcie 2353,3 m (w bazie 2353 m) między poprawioną Piekielnikową Turnią a Diablowiną według LIDAR i pl.wikipedia, 2 m od współrzędnych z Wikipedii; poprzednie położenie 2360 m."
 	}
 }
