@@ -13,5 +13,20 @@
 		"name": "Gerlachowska Kopa",
 		"position": [49.167238, 20.131304],
 		"reason": "Wierzchołek 2597 m między Wyżnią Wysoką Gerlachowską a Lawinowym Szczytem według pl.wikipedia i LIDAR; w OSM nazwa polska przypięta do Veľkej Litvorovej veży."
+	},
+	"1227": {
+		"name": "Zadnia Baszta",
+		"position": [49.16682, 20.050827],
+		"reason": "Główny, południowy wierzchołek 2364 m według pl.wikipedia i LIDAR (2363,8 m); niższe wierzchołki 2354 m i 2360 m leżą dalej na północ."
+	},
+	"1277": {
+		"name": "Cubryńska Przełączka",
+		"position": [49.186876, 20.053819],
+		"reason": "Najniższe miejsce grani między Cubrynką a Cubryną według LIDAR (2288,4 m, w bazie ok. 2290 m); ręczne przesunięcie z 2026-11-08 (49.186956, 20.053461) trafiło 29 m poza grań."
+	},
+	"1600": {
+		"name": "Przełęcz Szpara",
+		"position": [49.163803, 20.00811],
+		"reason": "Przesunięty ręcznie w panelu administratora (2026-11-08)."
 	}
 }
