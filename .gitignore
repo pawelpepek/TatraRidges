@@ -386,3 +386,6 @@ appsettings.json
 /TatraRidges.FrontEnd/src/config.dev.json
 /TatraRidges.FrontEnd/.firebase/
 firebase-debug.log
+
+# Local working files (e.g. saved PageSpeed reports)
+/.work/
