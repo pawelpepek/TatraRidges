@@ -1,7 +1,10 @@
 .body-container {
 	display: flex;
 	flex-direction: column;
-	height: calc(100vh - 56px);
+	/* dvh: the visible height. On phones 100vh is the height with the address bar
+	   hidden, so a page that tall scrolls while the bar is shown. */
+	height: 100vh;
+	height: 100dvh;
 }
 
 .leaflet-container {
@@ -23,8 +26,7 @@
 	display: none;
 }
 
-/* Fixed, not absolute: the body is 56 px shorter than the map on wide screens,
-   so an absolute overlay left a strip at the bottom uncovered. */
+/* Fixed: covers the whole screen, the left panel too. */
 .centeredSpinner {
 	text-align: center;
 	display: flex;
@@ -46,19 +48,8 @@
 	}
 	.map {
 		display: block;
-		height: 100vh;
-		width: 100%;
 	}
 	.hide-map {
 		display: block;
-	}
-	.leaflet-container {
-		height: 100vh;
-	}
-}
-
-@media (max-width: 768px) {
-	.container {
-		height: calc(100vh - 56px);
 	}
 }

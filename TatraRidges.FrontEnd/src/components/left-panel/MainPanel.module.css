@@ -2,7 +2,7 @@
 	flex-direction: column;
 	display: flex;
 	width: auto;
-	max-height: 100vh;
+	max-height: 100%;
 	position: relative;
 	z-index: 1000;
 	background-color: var(--color-surface);
@@ -10,13 +10,13 @@
 }
 
 .maxHeight {
-	height: 100vh;
+	height: 100%;
 }
 
 @media (min-width: 576px) {
 	.main {
 		min-width: 400px;
 		width: 400px;
-		height: 100vh;
+		height: 100%;
 	}
 }
