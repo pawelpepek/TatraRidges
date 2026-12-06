@@ -15,7 +15,7 @@ Since 2026-12-06 `main` has no database and no backend: the data is two JSON fil
 
 | Folder | Role |
 |---|---|
-| `TatraRidges.FrontEnd/` | React 19 on Vite (TypeScript 7, Redux Toolkit 2, react-leaflet 5, apexcharts, react-tooltip 6), tests in Vitest; deployed to Firebase Hosting |
+| `TatraRidges.FrontEnd/` | React 19 on Vite (TypeScript 7, Redux Toolkit 2, react-leaflet 5, react-tooltip 6, react-select only in the admin panel), tests in Vitest; deployed to Firebase Hosting |
 | `TatraRidges.FrontEnd/src/data/` | The data (see below) |
 | `TatraRidges.FrontEnd/src/domain/` | Domain logic ported from C# (see below) |
 | `TatraRidges.FrontEnd/data-files.ts` | Vite plugin (dev server only): `POST /__data` saves the data files and the manual entries of `tools/elevation` |
@@ -39,7 +39,7 @@ Since 2026-12-06 `main` has no database and no backend: the data is two JSON fil
 
 ## tools/elevation
 
-Python scripts computing ridge lines and profiles of all ridges from the terrain models; `.venv/` and `data/` are outside git. `data_files.py` holds the paths of the app's data files and their format; `config.py` (`load_tatra_data`) reads `tatra-data.json` and applies `data/point-corrections.json`, then `manual-points.json`.
+Python scripts computing ridge lines and profiles of all ridges from the terrain models; `.venv/` (Python 3.12, `pip install -r requirements.txt`) and `data/` are outside git. `data_files.py` holds the paths of the app's data files and their format; `config.py` (`load_tatra_data`) reads `tatra-data.json` and applies `data/point-corrections.json`, then `manual-points.json`.
 
 - Terrain: Polish NMT GUGiK (`download_nmt.py`, WCS) and Slovak DMR 5.0 ÚGKK SR (`export_sk.py` orders a cut-out from the MAPKA export, delivered by e-mail as a link; `import_sk.py` turns it into the same PL-1992 tiles, shifted by the measured Bpv − EVRF2007 difference, +0.18 m).
 - `analyze.py` → `data/points.json`, `data/ridges.json`. A point more than 25 m from the OpenStreetMap peak or saddle of the same Polish or Slovak name, within 350 m, is searched for around the OSM object instead (`download_osm.py` → `data/osm-points.json`, `osm.py`); the position itself always comes from LIDAR. Approximate heights (`precisedEvaluation` false) are only a weak hint.
@@ -102,4 +102,4 @@ Ignored, do not commit or print: `TatraRidges.FrontEnd/src/config.dev.json` (the
 
 - UI text, error messages and commit messages are in Polish.
 - Domain results must stay identical to the C# implementation unless a change is deliberate; `csharpParity.test.ts` guards this.
-- Frontend code is formatted with Prettier: tabs, no semicolons, `arrowParens: avoid`, `trailingComma: es5`.
+- Frontend code is formatted with Prettier (`TatraRidges.FrontEnd/.prettierrc.json`): tabs, no semicolons, `arrowParens: avoid`, `trailingComma: es5`, width 80. About half of the older files do not match it yet; format a file only in a commit of its own.

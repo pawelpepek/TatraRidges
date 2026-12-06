@@ -23,7 +23,7 @@ const usePointsGet = () => {
 
 	useFetcher({
 		fetchingMethod: fetchPointsData,
-		dependiences: [],
+		dependencies: [],
 	})
 
 	return displayingPoints

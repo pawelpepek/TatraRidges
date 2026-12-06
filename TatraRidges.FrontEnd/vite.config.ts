@@ -25,6 +25,9 @@ export default defineConfig({
 	},
 	test: {
 		environment: "jsdom",
+		// One jsdom per worker instead of one per test file (each file still gets its own
+		// context): about twice as fast.
+		pool: "vmThreads",
 		globals: true,
 		setupFiles: "./src/setupTests.ts",
 		css: { modules: { classNameStrategy: "non-scoped" } },

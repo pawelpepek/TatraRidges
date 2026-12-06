@@ -23,7 +23,7 @@ const useConnectionsGet = () => {
 
 	useFetcher({
 		fetchingMethod: fetchConnectionsData,
-		dependiences: [pointsOk],
+		dependencies: [pointsOk],
 	})
 
 	return displayedConnections
