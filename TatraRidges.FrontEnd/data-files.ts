@@ -2,6 +2,7 @@ import { readFile, writeFile } from "node:fs/promises"
 import { fileURLToPath } from "node:url"
 import type { IncomingMessage } from "node:http"
 import type { Plugin } from "vite"
+import { dataVersion, type DataFileName, type DataVersions } from "./src/data-version.ts"
 
 // The data lives in src/data (in git): the admin panel of the development build changes it
 // in the browser (src/store/data-admin.ts) and sends the files here, to POST /__data.
@@ -62,6 +63,9 @@ export const formatManualFile = (entries: ManualEntries) => {
 type LatLng = [number, number]
 
 export interface DataFilesChange {
+	// The versions of the data files the page loaded (or last saved): a file that changed
+	// on disk since then refuses the save (StaleDataError).
+	base?: DataVersions
 	tatraData?: unknown
 	ridgeGeometry?: unknown
 	// A point moved in the admin panel: its position wins over the corrections of tools/elevation.
@@ -105,7 +109,35 @@ const recordManual = async (
 	await writeFile(file, formatManualFile(entries), "utf-8")
 }
 
+export class StaleDataError extends Error {}
+
+const fileNames: Record<DataFileName, string> = {
+	tatraData: "tatra-data.json",
+	ridgeGeometry: "ridge-geometry.json",
+}
+
+export const readDataVersions = async (): Promise<Record<DataFileName, string>> => ({
+	tatraData: dataVersion(await readFile(dataFile.tatraData, "utf-8")),
+	ridgeGeometry: dataVersion(await readFile(dataFile.ridgeGeometry, "utf-8")),
+})
+
+// The data files whose text on disk is not the version the page has.
+export const staleFiles = (base: DataVersions, current: Record<DataFileName, string>) =>
+	(Object.keys(fileNames) as DataFileName[]).filter(
+		name => base[name] !== undefined && base[name] !== current[name]
+	)
+
+// Saves the changed files and returns the versions of the data files after the save.
 export const saveDataFiles = async (change: DataFilesChange, today: string) => {
+	if (change.base !== undefined) {
+		const stale = staleFiles(change.base, await readDataVersions())
+		if (stale.length > 0) {
+			const names = stale.map(name => fileNames[name]).join(", ")
+			throw new StaleDataError(
+				`Pliki danych zmieniły się na dysku od wczytania strony (${names}), np. po przeliczeniu w tools/elevation. Odśwież stronę i powtórz zmianę.`
+			)
+		}
+	}
 	if (change.tatraData !== undefined) {
 		await writeFile(dataFile.tatraData, formatDataFile(change.tatraData), "utf-8")
 	}
@@ -134,6 +166,7 @@ export const saveDataFiles = async (change: DataFilesChange, today: string) => {
 			`Narysowana ręcznie w panelu administratora (${today}).`
 		)
 	}
+	return readDataVersions()
 }
 
 const readBody = async (request: IncomingMessage) => {
@@ -170,10 +203,17 @@ export const dataFilesPlugin = (): Plugin => ({
 			}
 			try {
 				const today = new Date().toISOString().slice(0, 10)
-				await saveDataFiles(JSON.parse(await readBody(request)), today)
-				response.statusCode = 204
-				response.end()
+				const versions = await saveDataFiles(JSON.parse(await readBody(request)), today)
+				response.statusCode = 200
+				response.setHeader("Content-Type", "application/json")
+				response.end(JSON.stringify(versions))
 			} catch (error) {
+				if (error instanceof StaleDataError) {
+					response.statusCode = 409
+					response.setHeader("Content-Type", "text/plain; charset=utf-8")
+					response.end(error.message)
+					return
+				}
 				response.statusCode = 500
 				response.setHeader("Content-Type", "text/plain; charset=utf-8")
 				response.end(`Błąd zapisu danych: ${(error as Error).message}`)

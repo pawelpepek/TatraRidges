@@ -3,6 +3,7 @@ import tatraDataUrl from "../data/tatra-data.json?url"
 import ridgeGeometryUrl from "../data/ridge-geometry.json?url"
 import { handleRequest, RequestProps } from "./local-api"
 import { RidgeGeometry } from "./ridge-geometry"
+import { dataVersion, type DataFileName, type DataVersions } from "../data-version"
 
 // The data lives in src/data (in git) and is served with the app as two static files
 // (hashed names in the build). Editing exists only in the development build: the admin
@@ -10,12 +11,21 @@ import { RidgeGeometry } from "./ridge-geometry"
 // (data-admin.ts, data-files.ts); production gets the changes with the next deploy.
 const admin = import.meta.env.DEV ? () => import("./data-admin") : null
 
-const loadJson = async <T>(url: string): Promise<T> => {
+// Development build: the versions of the data files as loaded (or last saved); the dev
+// server refuses a save when a file changed on disk since then (data-version.ts).
+let versions: DataVersions = {}
+
+const loadJson = async <T>(url: string, name: DataFileName): Promise<T> => {
 	const response = await fetch(url)
 	if (!response.ok) {
 		throw new Error(`HTTP ${response.status}`)
 	}
-	return response.json()
+	if (!import.meta.env.DEV) {
+		return response.json()
+	}
+	const text = await response.text()
+	versions[name] = dataVersion(text)
+	return JSON.parse(text)
 }
 
 let tatraData: Promise<TatraData> | null = null
@@ -24,7 +34,7 @@ let ridgeGeometry: Promise<RidgeGeometry[]> | null = null
 // Loaded once per page load; a failed load is tried again on the next request.
 const loadTatraData = () => {
 	if (tatraData === null) {
-		tatraData = loadJson<TatraData>(tatraDataUrl).catch(error => {
+		tatraData = loadJson<TatraData>(tatraDataUrl, "tatraData").catch(error => {
 			tatraData = null
 			throw new Error(`Błąd odczytu danych: ${error.message}`)
 		})
@@ -36,7 +46,7 @@ const loadTatraData = () => {
 // because the map is usable without them.
 export const loadRidgeGeometry = () => {
 	if (ridgeGeometry === null) {
-		ridgeGeometry = loadJson<RidgeGeometry[]>(ridgeGeometryUrl).catch(error => {
+		ridgeGeometry = loadJson<RidgeGeometry[]>(ridgeGeometryUrl, "ridgeGeometry").catch(error => {
 			ridgeGeometry = null
 			throw error
 		})
@@ -61,10 +71,12 @@ export const fetchData = async (props: RequestProps) => {
 		const change = await (await admin()).write(
 			props,
 			await loadTatraData(),
-			await loadRidgeGeometry()
+			await loadRidgeGeometry(),
+			versions
 		)
 		tatraData = Promise.resolve(change.tatraData)
 		ridgeGeometry = Promise.resolve(change.ridgeGeometry)
+		versions = change.versions ?? versions
 		return change.result
 	}
 

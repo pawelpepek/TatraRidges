@@ -10,6 +10,7 @@ import {
 	TatraData,
 } from "../domain"
 import type { RequestProps } from "./local-api"
+import type { DataVersions } from "../data-version"
 import { RidgeGeometry } from "./ridge-geometry"
 
 // The admin's writes (development build only, loaded on demand by app-data.ts): the
@@ -160,7 +161,11 @@ const apply = (
 	}
 }
 
-const saveFiles = async (files: DataFilesChange) => {
+// Saves the files; the dev server answers with the versions of the data files after the
+// save, or refuses it (409) when they changed on disk since the page loaded them.
+const saveFiles = async (
+	files: DataFilesChange
+): Promise<DataVersions | undefined> => {
 	const response = await fetch("/__data", {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
@@ -170,6 +175,7 @@ const saveFiles = async (files: DataFilesChange) => {
 		const message = await response.text().catch(() => "")
 		throw new Error(message || `Błąd zapisu danych: HTTP ${response.status}`)
 	}
+	return response.status === 200 ? response.json() : undefined
 }
 
 // Applies the write and saves the changed files; the data in memory changes only after
@@ -177,9 +183,10 @@ const saveFiles = async (files: DataFilesChange) => {
 export const write = async (
 	props: RequestProps,
 	data: TatraData,
-	geometry: RidgeGeometry[]
+	geometry: RidgeGeometry[],
+	base: DataVersions
 ) => {
 	const change = apply(props, data, geometry)
-	await saveFiles(change.files)
-	return change
+	const versions = await saveFiles({ ...change.files, base })
+	return { ...change, versions }
 }

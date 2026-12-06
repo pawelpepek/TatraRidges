@@ -2,6 +2,7 @@ import { Mock } from "vitest"
 import { data } from "../domain/__fixtures__/scenarioData"
 import { AddRouteInput } from "../domain"
 import { RidgeGeometry } from "./ridge-geometry"
+import { dataVersion } from "../data-version"
 
 const geometry: RidgeGeometry[] = [
 	// ridge 1: P1 – P2
@@ -208,6 +209,38 @@ describe("fetchData", () => {
 			await expect(
 				fetch({ method: "DELETE", location: "point/", pathPart: 1 })
 			).rejects.toThrow("Błąd zapisu danych: EACCES")
+			expect(await fetch({ method: "GET", location: "point" })).toHaveLength(
+				data.points.length
+			)
+		})
+
+		it("sends the versions of the loaded files and then the ones the dev server returns", async () => {
+			const { fetch, http } = await setup()
+			http.mockImplementation(async (url: string, init?: RequestInit) => {
+				if (url.endsWith("/tatra-data.json")) return new Response(JSON.stringify(data))
+				if (url.endsWith("/ridge-geometry.json")) return new Response(JSON.stringify(geometry))
+				return Response.json({ tatraData: "t2", ridgeGeometry: "g2" })
+			})
+			await fetch({ method: "DELETE", location: "point/", pathPart: 1 })
+			await fetch({ method: "DELETE", location: "point/", pathPart: 6 })
+			const [first, second] = saved(http)
+			expect(first.base).toEqual({
+				tatraData: dataVersion(JSON.stringify(data)),
+				ridgeGeometry: dataVersion(JSON.stringify(geometry)),
+			})
+			expect(second.base).toEqual({ tatraData: "t2", ridgeGeometry: "g2" })
+		})
+
+		it("keeps the data when the files changed on disk since the page loaded them", async () => {
+			const { fetch, loadGeometry, http } = await setup()
+			await fetch({ method: "GET", location: "point" })
+			await loadGeometry()
+			const stale =
+				"Pliki danych zmieniły się na dysku od wczytania strony (ridge-geometry.json), np. po przeliczeniu w tools/elevation. Odśwież stronę i powtórz zmianę."
+			http.mockImplementationOnce(async () => new Response(stale, { status: 409 }))
+			await expect(
+				fetch({ method: "DELETE", location: "point/", pathPart: 1 })
+			).rejects.toThrow("Odśwież stronę i powtórz zmianę.")
 			expect(await fetch({ method: "GET", location: "point" })).toHaveLength(
 				data.points.length
 			)
