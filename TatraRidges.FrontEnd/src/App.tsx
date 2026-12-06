@@ -16,7 +16,7 @@ function App() {
 	const spinnerChildren = pendingInfo ? <Info /> : undefined
 
 	return (
-		<div className='body-container'>
+		<main className='body-container'>
 			<div className={className}>
 				{pending && (
 					<div className='centeredSpinner'>
@@ -27,7 +27,7 @@ function App() {
 			</div>
 			<MainPanel />
 			<Tooltip />
-		</div>
+		</main>
 	)
 }
 
