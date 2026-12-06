@@ -1,0 +1,450 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`data actions > reads > getRidge shows the route between the points 2`] = `
+{
+  "initalRouteSummary": {
+    "avarageDifficulty": {
+      "text": "IV",
+      "value": 4,
+    },
+    "description": "Droga ciekawa i wspaniała",
+    "info": "Występują drogi zawierające dodatkowe informacje:
+Ładne widoki
+Biwak",
+    "isConsistentDirection": false,
+    "isEmptyRoute": false,
+    "maxDifficulty": {
+      "text": "IV+",
+      "value": 4.333,
+    },
+    "rank": 11,
+    "rappeling": true,
+    "routeTime": "23:30:00",
+    "warning": "Występują drogi zawierające zagrożenia:
+Trudne przejście przy płycie
+Kruszyzna w żlebie
+Bardzo krucha",
+  },
+  "ridgesContainer": [
+    {
+      "point1": {
+        "alternativeName": null,
+        "evaluation": 2100,
+        "id": 1,
+        "latitude": 49.2,
+        "longitude": 20,
+        "name": "P1",
+        "pointTypeId": 1,
+      },
+      "point2": {
+        "alternativeName": null,
+        "evaluation": 2050,
+        "id": 2,
+        "latitude": 49.201,
+        "longitude": 20.01,
+        "name": "P2",
+        "pointTypeId": 2,
+      },
+      "pointId1": 1,
+      "pointId2": 2,
+      "pointsConnectionId": 1,
+      "routes": [
+        {
+          "consistentDirection": true,
+          "descriptionAdjective": [
+            {
+              "id": "_e",
+              "text": "Eksponowana",
+            },
+            {
+              "id": "_p",
+              "text": "Piękna",
+            },
+          ],
+          "difficulty": "I",
+          "difficultyValue": 1,
+          "guideDescription": {
+            "guide": "WHP",
+            "number": "31 C,E",
+            "page": 57,
+            "volume": 1,
+          },
+          "id": 1,
+          "info": "Ładne widoki",
+          "rank": 10,
+          "rappeling": false,
+          "routeTime": "00:30:00",
+          "routeType": {
+            "id": 1,
+            "name": "Ściśle granią",
+            "rank": 2,
+          },
+          "warning": "Trudne przejście przy płycie",
+        },
+        {
+          "consistentDirection": true,
+          "descriptionAdjective": [],
+          "difficulty": "0-",
+          "difficultyValue": -0.333,
+          "guideDescription": {
+            "guide": "WHP",
+            "number": "32",
+            "page": 58,
+            "volume": 1,
+          },
+          "id": 3,
+          "info": "",
+          "rank": 0,
+          "rappeling": false,
+          "routeTime": "00:20:00",
+          "routeType": {
+            "id": 3,
+            "name": "Obchodząc grań",
+            "rank": 3,
+          },
+          "warning": "",
+        },
+        {
+          "consistentDirection": false,
+          "descriptionAdjective": [
+            {
+              "id": "be",
+              "text": "Bardzo eksponowana",
+            },
+          ],
+          "difficulty": "II+",
+          "difficultyValue": 2.333,
+          "guideDescription": {
+            "guide": "WC",
+            "number": "12",
+            "page": 10,
+            "volume": 2,
+          },
+          "id": 2,
+          "info": "",
+          "rank": 7,
+          "rappeling": true,
+          "routeTime": "00:45:00",
+          "routeType": {
+            "id": 2,
+            "name": "Prawie ściśle granią",
+            "rank": 1,
+          },
+          "warning": "",
+        },
+      ],
+      "selectedId": 1,
+    },
+    {
+      "point1": {
+        "alternativeName": null,
+        "evaluation": 2050,
+        "id": 2,
+        "latitude": 49.201,
+        "longitude": 20.01,
+        "name": "P2",
+        "pointTypeId": 2,
+      },
+      "point2": {
+        "alternativeName": null,
+        "evaluation": 2150,
+        "id": 3,
+        "latitude": 49.202,
+        "longitude": 20.02,
+        "name": "P3",
+        "pointTypeId": 1,
+      },
+      "pointId1": 2,
+      "pointId2": 3,
+      "pointsConnectionId": 2,
+      "routes": [
+        {
+          "consistentDirection": true,
+          "descriptionAdjective": [
+            {
+              "id": "bk",
+              "text": "Bardzo krucha",
+            },
+          ],
+          "difficulty": "III-",
+          "difficultyValue": 2.667,
+          "guideDescription": {
+            "guide": "WHP",
+            "number": "41 O,P",
+            "page": 73,
+            "volume": 1,
+          },
+          "id": 5,
+          "info": "",
+          "rank": -7,
+          "rappeling": false,
+          "routeTime": "01:15:00",
+          "routeType": {
+            "id": 1,
+            "name": "Ściśle granią",
+            "rank": 2,
+          },
+          "warning": "Kruszyzna w żlebie
+Bardzo krucha",
+        },
+        {
+          "consistentDirection": false,
+          "descriptionAdjective": [
+            {
+              "id": "_k",
+              "text": "Krucha",
+            },
+            {
+              "id": "ce",
+              "text": "Cześciowo eksponowana",
+            },
+          ],
+          "difficulty": "III",
+          "difficultyValue": 3,
+          "guideDescription": {
+            "guide": "WHP",
+            "number": "41 R",
+            "page": 73,
+            "volume": 1,
+          },
+          "id": 4,
+          "info": "",
+          "rank": -2,
+          "rappeling": false,
+          "routeTime": "01:00:00",
+          "routeType": {
+            "id": 1,
+            "name": "Ściśle granią",
+            "rank": 2,
+          },
+          "warning": "Kruszyzna w żlebie",
+        },
+      ],
+      "selectedId": 5,
+    },
+    {
+      "point1": {
+        "alternativeName": null,
+        "evaluation": 2150,
+        "id": 3,
+        "latitude": 49.202,
+        "longitude": 20.02,
+        "name": "P3",
+        "pointTypeId": 1,
+      },
+      "point2": {
+        "alternativeName": null,
+        "evaluation": null,
+        "id": 4,
+        "latitude": 49.203,
+        "longitude": 20.03,
+        "name": "P4",
+        "pointTypeId": 2,
+      },
+      "pointId1": 3,
+      "pointId2": 4,
+      "pointsConnectionId": 3,
+      "routes": [
+        {
+          "consistentDirection": false,
+          "descriptionAdjective": [
+            {
+              "id": "wp",
+              "text": "Wspaniała",
+            },
+            {
+              "id": "_c",
+              "text": "Ciekawa",
+            },
+          ],
+          "difficulty": "IV+",
+          "difficultyValue": 4.333,
+          "guideDescription": {
+            "guide": "WC",
+            "number": "7",
+            "page": 200,
+            "volume": 3,
+          },
+          "id": 6,
+          "info": "Biwak",
+          "rank": 13,
+          "rappeling": true,
+          "routeTime": "20:00:00",
+          "routeType": {
+            "id": 2,
+            "name": "Prawie ściśle granią",
+            "rank": 1,
+          },
+          "warning": "",
+        },
+      ],
+      "selectedId": 6,
+    },
+    {
+      "point1": {
+        "alternativeName": null,
+        "evaluation": null,
+        "id": 4,
+        "latitude": 49.203,
+        "longitude": 20.03,
+        "name": "P4",
+        "pointTypeId": 2,
+      },
+      "point2": {
+        "alternativeName": null,
+        "evaluation": 2200,
+        "id": 5,
+        "latitude": 49.204,
+        "longitude": 20.04,
+        "name": "P5",
+        "pointTypeId": 1,
+      },
+      "pointId1": 4,
+      "pointId2": 5,
+      "pointsConnectionId": 4,
+      "routes": [
+        {
+          "consistentDirection": false,
+          "descriptionAdjective": [
+            {
+              "id": "dz",
+              "text": "Dość zajmująca",
+            },
+          ],
+          "difficulty": "II",
+          "difficultyValue": 2,
+          "guideDescription": {
+            "guide": "WHP",
+            "number": "44 B-E",
+            "page": 77,
+            "volume": 1,
+          },
+          "id": 8,
+          "info": "",
+          "rank": 1,
+          "rappeling": false,
+          "routeTime": "01:30:00",
+          "routeType": {
+            "id": 1,
+            "name": "Ściśle granią",
+            "rank": 2,
+          },
+          "warning": "",
+        },
+        {
+          "consistentDirection": false,
+          "descriptionAdjective": [
+            {
+              "id": "wk",
+              "text": "Niezwykle krucha",
+            },
+            {
+              "id": "me",
+              "text": "Nieco eksponowana",
+            },
+          ],
+          "difficulty": "II",
+          "difficultyValue": 2,
+          "guideDescription": {
+            "guide": "WHP",
+            "number": "44 A",
+            "page": 77,
+            "volume": 1,
+          },
+          "id": 7,
+          "info": "",
+          "rank": -7,
+          "rappeling": false,
+          "routeTime": "01:30:00",
+          "routeType": {
+            "id": 1,
+            "name": "Ściśle granią",
+            "rank": 2,
+          },
+          "warning": "Niezwykle krucha",
+        },
+      ],
+      "selectedId": 8,
+    },
+    {
+      "point1": {
+        "alternativeName": null,
+        "evaluation": 2200,
+        "id": 5,
+        "latitude": 49.204,
+        "longitude": 20.04,
+        "name": "P5",
+        "pointTypeId": 1,
+      },
+      "point2": {
+        "alternativeName": null,
+        "evaluation": 2120,
+        "id": 6,
+        "latitude": 49.205,
+        "longitude": 20.05,
+        "name": "P6",
+        "pointTypeId": 2,
+      },
+      "pointId1": 5,
+      "pointId2": 6,
+      "pointsConnectionId": 5,
+      "routes": [
+        {
+          "consistentDirection": false,
+          "descriptionAdjective": [
+            {
+              "id": "_z",
+              "text": "Zajmująca",
+            },
+          ],
+          "difficulty": "I+",
+          "difficultyValue": 1.333,
+          "guideDescription": {
+            "guide": "WHP",
+            "number": "45",
+            "page": 78,
+            "volume": 1,
+          },
+          "id": 9,
+          "info": "Ładne widoki",
+          "rank": 2,
+          "rappeling": false,
+          "routeTime": "00:15:00",
+          "routeType": {
+            "id": 2,
+            "name": "Prawie ściśle granią",
+            "rank": 1,
+          },
+          "warning": "",
+        },
+      ],
+      "selectedId": 9,
+    },
+  ],
+}
+`;
+
+exports[`data actions > reads > getSummaryForRoutes adds the summary of the chosen routes to the shown route 1`] = `
+{
+  "avarageDifficulty": {
+    "text": "IV",
+    "value": 4,
+  },
+  "description": "Droga ciekawa i wspaniała",
+  "info": "Występują drogi zawierające dodatkowe informacje:
+Biwak
+Ładne widoki",
+  "isConsistentDirection": false,
+  "isEmptyRoute": false,
+  "maxDifficulty": {
+    "text": "IV+",
+    "value": 4.333,
+  },
+  "rank": 11,
+  "rappeling": true,
+  "routeTime": "23:30:00",
+  "warning": "Występują drogi zawierające zagrożenia:
+Kruszyzna w żlebie
+Niezwykle krucha",
+}
+`;
