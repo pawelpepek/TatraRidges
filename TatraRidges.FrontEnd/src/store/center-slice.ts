@@ -13,7 +13,6 @@ const initialState = {
 		},
 		zoom: 14,
 	},
-	mapVersion: fromUrl.mapVersion ?? 0,
 	// Raised to fit the map to the shown route.
 	routeFitRequest: 0,
 	// Raised to show a point picked by name, or both ends from a link.
@@ -29,9 +28,6 @@ const centerSlice = createSlice({
 	reducers: {
 		setValues(state, action) {
 			state.value = action.payload
-		},
-		setVersion(state, action) {
-			state.mapVersion = action.payload
 		},
 		requestRouteFit(state) {
 			state.routeFitRequest++

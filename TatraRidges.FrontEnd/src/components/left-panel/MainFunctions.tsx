@@ -15,7 +15,6 @@ const AuthForm = import.meta.env.DEV
 	? React.lazy(() => import("./authorization/AuthForm"))
 	: null
 const SearchPanel = React.lazy(() => import("./find/SearchPanel"))
-const NavigationPanel = React.lazy(() => import("./NavigationPanel"))
 
 const MainFunctions: React.FC = () => {
 	const visiblePanel = useSelector((state: StoreType) => state.ui.visiblePanel)
@@ -29,7 +28,6 @@ const MainFunctions: React.FC = () => {
 							<h1>Graniówki</h1>
 							<p className={classes.subtitle}>Mapa grani Tatr Wysokich</p>
 						</header>
-						<NavigationPanel className={classes.navigation} />
 						{visiblePanel === "admin" && AdminPanel && <AdminPanel />}
 						{visiblePanel === "search" && <SearchPanel />}
 						{visiblePanel === "login" && AuthForm && <AuthForm />}

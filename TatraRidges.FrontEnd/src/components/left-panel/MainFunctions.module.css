@@ -38,17 +38,8 @@ h1 {
 	margin: 10px;
 }
 
-.navigation {
-	margin-left: var(--left-margin);
-	margin-top: 5px;
-}
-
 @media (min-width: 576px) {
 	.header {
 		display: block;
-	}
-	.navigation {
-		margin-top: 16px;
-		margin-bottom: 8px;
 	}
 }

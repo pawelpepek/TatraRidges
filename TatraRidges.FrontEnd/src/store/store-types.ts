@@ -33,7 +33,6 @@ interface StoreType {
 			coordinates: Coordinates
 			zoom: number
 		},
-		mapVersion:number
 		routeFitRequest: number
 		pointFocus: {
 			request: number

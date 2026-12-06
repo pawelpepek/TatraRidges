@@ -21,7 +21,6 @@ const isRouteVisible = (state: RootState) =>
 
 const toUrlState = (state: RootState): UrlState => ({
 	center: state.center.value,
-	mapVersion: state.center.mapVersion,
 	from: state.map.pointFrom.id,
 	to: state.map.pointTo.id,
 	routes:

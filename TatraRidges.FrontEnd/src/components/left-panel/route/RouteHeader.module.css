@@ -10,3 +10,9 @@
 	font-size: 22px;
 	font-weight: 600;
 }
+.end {
+	margin-left: auto;
+	margin-right: var(--right-margin);
+	display: flex;
+	gap: 4px;
+}

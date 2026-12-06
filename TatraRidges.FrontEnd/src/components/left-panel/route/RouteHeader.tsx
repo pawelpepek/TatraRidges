@@ -10,8 +10,12 @@ interface RouteHeaderProps {
 	backVersion: string
 	backText: string
 	header: string
+	// Extra buttons at the right end of the header
+	children?: React.ReactNode
 }
 
+// A panel's header with the back button: from the route, the help, the sign-in or the
+// admin panel back to the search, or from a section's variants back to the route.
 const RouteHeader: React.FC<RouteHeaderProps> = props => {
 	const dispatch = useAppDispatch()
 
@@ -34,6 +38,7 @@ const RouteHeader: React.FC<RouteHeaderProps> = props => {
 				onClick={buttonClickHandler}
 			/>
 			<h2 className={classes.header}>{props.header}</h2>
+			{props.children && <div className={classes.end}>{props.children}</div>}
 		</nav>
 	)
 }

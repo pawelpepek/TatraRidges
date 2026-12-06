@@ -17,3 +17,8 @@
 	height: 0;
 	overflow: hidden;
 }
+.header {
+	margin-left: var(--left-margin);
+	margin-top: 10px;
+	margin-bottom: 10px;
+}

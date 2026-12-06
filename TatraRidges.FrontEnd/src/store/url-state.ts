@@ -2,10 +2,9 @@ import { Coordinates } from "../components/types"
 import { RidgeWithRoutes } from "./routeTypes"
 
 // The map view and the shown route kept in the page address, e.g.
-// ?m=49.17931,20.08844,14&from=123&to=456&r=1001.1002&l=1
+// ?m=49.17931,20.08844,14&from=123&to=456&r=1001.1002 (an old l= map layer is ignored)
 export interface UrlState {
 	center?: { coordinates: Coordinates; zoom: number }
-	mapVersion?: number
 	from?: number
 	to?: number
 	// Present when the route is shown: the chosen variants of its sections.
@@ -44,10 +43,6 @@ export const parseUrlState = (search: string): UrlState => {
 	const center = parseCenter(query.get("m"))
 	if (center !== undefined) {
 		state.center = center
-	}
-	const mapVersion = query.get("l")
-	if (mapVersion === "0" || mapVersion === "1") {
-		state.mapVersion = Number(mapVersion)
 	}
 	const from = parseId(query.get("from"))
 	if (from !== undefined) {
@@ -89,9 +84,6 @@ export const formatUrlState = (state: UrlState) => {
 	}
 	if (state.routes !== undefined) {
 		params.push(`r=${state.routes.join(".")}`)
-	}
-	if (state.mapVersion !== undefined && state.mapVersion !== 0) {
-		params.push(`l=${state.mapVersion}`)
 	}
 	return params.length > 0 ? `?${params.join("&")}` : ""
 }

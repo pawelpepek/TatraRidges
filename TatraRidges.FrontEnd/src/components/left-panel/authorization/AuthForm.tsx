@@ -1,6 +1,6 @@
 import { useSelector } from "react-redux"
 import RoundButton from "../../ui/RoundButton"
-import PanelHeader from "../PanelHeader"
+import RouteHeader from "../route/RouteHeader"
 import loginIcon from "../../img/login.svg"
 import { loginFormActions } from "../../../store/login-form.slice"
 import { login } from "../../../store/user-actions"
@@ -39,7 +39,12 @@ const AuthForm: React.FC = () => {
 
 	return (
 		<>
-			<PanelHeader text='Logowanie' />
+			<RouteHeader
+				className={classes.header}
+				backVersion='search'
+				backText='Wróć do wyszukiwania'
+				header='Logowanie'
+			/>
 			<form onSubmit={submitHandler} className={classes["auth-panel"]}>
 				<div className={classes.control}>
 					<label htmlFor='email'>Email</label>

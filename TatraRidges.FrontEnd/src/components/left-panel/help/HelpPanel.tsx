@@ -5,12 +5,17 @@ import infoImg3 from "../../img/help3.webp"
 import infoImg4 from "../../img/help4.webp"
 import infoImg5 from "../../img/help5.webp"
 import infoImg6 from "../../img/help6.webp"
-import PanelHeader from "../PanelHeader"
+import RouteHeader from "../route/RouteHeader"
 
 const HelpPanel: React.FC = () => {
 	return (
 		<>
-			<PanelHeader text='Instrukcja' />
+			<RouteHeader
+				className={classes.header}
+				backVersion='search'
+				backText='Wróć do wyszukiwania'
+				header='Instrukcja'
+			/>
 			<section className={classes["info"]}>
 				<h4>Wyszukiwanie</h4>
 				<p>

@@ -28,3 +28,8 @@
 	padding-left: 8px;
 	transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
 }
+.header {
+	margin-left: var(--left-margin);
+	margin-top: 10px;
+	margin-bottom: 10px;
+}

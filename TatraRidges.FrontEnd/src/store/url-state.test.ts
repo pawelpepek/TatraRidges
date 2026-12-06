@@ -15,7 +15,7 @@ const ridge = (connectionId: number, routeIds: number[]): RidgeWithRoutes => ({
 })
 
 describe("parseUrlState", () => {
-	it("reads the map view, points, routes and map version", () => {
+	it("reads the map view, points and routes, ignoring an old map layer", () => {
 		expect(
 			parseUrlState("?m=49.17931,20.08844,14&from=123&to=456&r=1001.1002&l=1")
 		).toEqual({
@@ -26,7 +26,6 @@ describe("parseUrlState", () => {
 			from: 123,
 			to: 456,
 			routes: [1001, 1002],
-			mapVersion: 1,
 		})
 	})
 
@@ -53,8 +52,8 @@ describe("parseUrlState", () => {
 		expect(parseUrlState(`?m=${m}`).center).toBeUndefined()
 	})
 
-	it("ignores invalid ids and map versions", () => {
-		expect(parseUrlState("?from=-1&to=1.5&l=2")).toEqual({})
+	it("ignores invalid ids", () => {
+		expect(parseUrlState("?from=-1&to=1.5")).toEqual({})
 		expect(parseUrlState("?from=abc&to=0")).toEqual({})
 	})
 
@@ -74,11 +73,10 @@ describe("formatUrlState", () => {
 			from: 123,
 			to: 456,
 			routes: [1001, 1002],
-			mapVersion: 1,
 		}
 		const search = formatUrlState(state)
 		expect(search).toBe(
-			"?m=49.17931,20.08844,14&from=123&to=456&r=1001.1002&l=1"
+			"?m=49.17931,20.08844,14&from=123&to=456&r=1001.1002"
 		)
 		expect(parseUrlState(search)).toEqual(state)
 	})
@@ -94,8 +92,8 @@ describe("formatUrlState", () => {
 		).toBe("?m=49.17931,20.1,13")
 	})
 
-	it("leaves out the default map version and missing values", () => {
-		expect(formatUrlState({ mapVersion: 0, to: 5 })).toBe("?to=5")
+	it("leaves out missing values", () => {
+		expect(formatUrlState({ to: 5 })).toBe("?to=5")
 		expect(formatUrlState({})).toBe("")
 	})
 })

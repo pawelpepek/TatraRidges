@@ -1,5 +1,5 @@
-import L, { LeafletEvent, LeafletKeyboardEvent, Map } from "leaflet"
-import { useCallback, useEffect, useRef } from "react"
+import { LeafletEvent, LeafletKeyboardEvent, Map } from "leaflet"
+import { useCallback } from "react"
 import { MapContainer, TileLayer } from "react-leaflet"
 import { useSelector } from "react-redux"
 import { centerActions } from "../../../store/center-slice"
@@ -7,18 +7,20 @@ import StoreType from "../../../store/store-types"
 import React from "react"
 import usePointDelete from "../../../hooks/use-point-delete"
 import useMapFit from "../../../hooks/use-map-fit"
-import { getMapVersion } from "./MapVersion"
 import useAppDispatch from "../../../hooks/use-app-dispatch"
+
+const TILES = {
+	attribution:
+		'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="http://viewfinderpanoramas.org">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)',
+	url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+}
 
 const MountainMap: React.FC<React.PropsWithChildren> = props => {
 	const centerValue = useSelector((state: StoreType) => state.center.value)
-	const mapVersion = useSelector((state: StoreType) => state.center.mapVersion)
 
 	const dispatch = useAppDispatch()
 
 	const deletePoint = usePointDelete()
-
-	const tileLayerRef = useRef<L.TileLayer>(null)
 
 	const fitMap = useMapFit()
 
@@ -61,10 +63,6 @@ const MountainMap: React.FC<React.PropsWithChildren> = props => {
 		}
 	}, [])
 
-	useEffect(() => {
-		tileLayerRef.current?.setUrl(getMapVersion(mapVersion).url)
-	}, [mapVersion])
-
 	return (
 		<MapContainer
 			ref={onMapCreated}
@@ -75,11 +73,7 @@ const MountainMap: React.FC<React.PropsWithChildren> = props => {
 			zoom={centerValue.zoom}
 			maxZoom={17}
 			scrollWheelZoom={true}>
-			<TileLayer
-				ref={tileLayerRef}
-				attribution={getMapVersion(mapVersion).attribution}
-				url={getMapVersion(mapVersion).url}
-			/>
+			<TileLayer attribution={TILES.attribution} url={TILES.url} />
 			{props.children}
 		</MapContainer>
 	)
