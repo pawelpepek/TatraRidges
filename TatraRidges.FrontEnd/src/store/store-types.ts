@@ -26,7 +26,6 @@ interface StoreType {
 		}
 		visibleAdminPart: string
 		selectedRoutePart: number
-		isLogged: boolean
 	}
 	center: {
 		value: {
@@ -58,11 +57,6 @@ interface StoreType {
 		routeTime: Date | null
 		isFilled: boolean
 		clearAfterAdd:boolean
-	}
-	loginForm: {
-		email: string
-		password: string
-		isFilled: boolean
 	}
 	ridgeGeometry: {
 		byId: Record<number, RidgeGeometry>

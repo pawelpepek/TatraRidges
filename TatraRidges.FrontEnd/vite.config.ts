@@ -1,9 +1,10 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from "vite"
 import react from "@vitejs/plugin-react"
+import { dataFilesPlugin } from "./data-files.ts"
 
 export default defineConfig({
-	plugins: [react()],
+	plugins: [react(), dataFilesPlugin()],
 	server: { port: 3000 },
 	// firebase.json serves this folder
 	build: {

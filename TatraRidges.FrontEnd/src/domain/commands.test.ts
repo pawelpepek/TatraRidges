@@ -4,6 +4,7 @@ import {
 	CyclicRidgeError,
 	InvalidCoordinateError,
 	NotFoundError,
+	SelfRidgeError,
 } from "./errors"
 import { AddRouteInput } from "./types"
 
@@ -18,6 +19,17 @@ describe("movePoint", () => {
 			lng: 20.1,
 		})
 		expect(points.find(p => p.id === 1)).toBe(data.points[0])
+	})
+
+	it("rounds the coordinates to 6 decimal places", () => {
+		const points = movePoint(data.points, 2, {
+			latitude: 49.2500004,
+			longitude: 20.1234567,
+		})
+		expect(points.find(p => p.id === 2)).toMatchObject({
+			lat: 49.25,
+			lng: 20.123457,
+		})
 	})
 
 	it("rejects coordinates outside the Tatras", () => {
@@ -60,6 +72,10 @@ describe("addConnection", () => {
 
 	it("refuses a ridge that would close a loop", () => {
 		expect(() => addConnection(data, 1, 6)).toThrow(CyclicRidgeError)
+	})
+
+	it("refuses a ridge from a point to itself", () => {
+		expect(() => addConnection(data, 6, 6)).toThrow(SelfRidgeError)
 	})
 
 	it("fails for a missing point", () => {

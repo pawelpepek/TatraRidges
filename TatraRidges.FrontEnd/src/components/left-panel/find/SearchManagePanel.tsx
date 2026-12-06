@@ -20,7 +20,6 @@ const SearchManagePanel: React.FC = () => {
 
 	const pointFrom = useSelector((state: StoreType) => state.map.pointFrom)
 	const pointTo = useSelector((state: StoreType) => state.map.pointTo)
-	const logged = useSelector((state: StoreType) => state.ui.isLogged)
 
 	const clickHandler = async () => {
 		if (pointFrom.name !== undefined && pointTo.name !== undefined) {
@@ -44,16 +43,14 @@ const SearchManagePanel: React.FC = () => {
 				imageSrc={iconHelp}
 				onClick={() => dispatch(uiActions.setPanelVersion("help"))}
 			/>
-			{/* Editing exists only in the development build (see supabase-data.ts) */}
+			{/* Editing exists only in the development build (see app-data.ts) */}
 			{import.meta.env.DEV && (
 				<RoundButton
 					className={classes.button}
 					idButton='button-admin'
-					alt={logged ? "Panel administratora" : "Logowanie administratora"}
+					alt='Panel administratora'
 					imageSrc={iconAdmin}
-					onClick={() =>
-						dispatch(uiActions.setPanelVersion(logged ? "admin" : "login"))
-					}
+					onClick={() => dispatch(uiActions.setPanelVersion("admin"))}
 				/>
 			)}
 			<RoundButton

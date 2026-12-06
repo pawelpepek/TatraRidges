@@ -1,15 +1,10 @@
 import type { Dispatch, UnknownAction } from "@reduxjs/toolkit"
 import type { RequestProps } from "./local-api"
-import { fetchFromSupabase } from "./supabase-data"
+import { fetchData } from "./app-data"
 import { uiActions } from "./ui-slice"
 
-// The data comes from Supabase (get_tatra_data, the admin's SQL functions) and is
-// computed locally; supabase-data.ts loads the SDK only for the admin.
-export {
-	loadRidgeGeometry as fetchRidgeGeometry,
-	signOutFromSupabase as signOut,
-	watchAdminSession as watchSession,
-} from "./supabase-data"
+// The data comes from the files in src/data and is computed locally (app-data.ts).
+export { loadRidgeGeometry as fetchRidgeGeometry } from "./app-data"
 
 export interface DispatchProps extends RequestProps {
 	// Shows the spinner with the data sources (the first loads of the map).
@@ -51,7 +46,7 @@ const dataDispatcher = (
 			})
 		)
 		try {
-			const data = await fetchFromSupabase(props)
+			const data = await fetchData(props)
 
 			dispatch(uiActions.showNotification({ status: "success", message: "Ok" }))
 			if (data) {

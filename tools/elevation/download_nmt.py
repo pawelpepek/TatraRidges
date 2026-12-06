@@ -1,4 +1,4 @@
-"""Pobiera polski NMT 1 m (GUGiK, WCS) w kaflach 1 km wzdłuż wszystkich grani z data/tatra-data.json
+"""Pobiera polski NMT 1 m (GUGiK, WCS) w kaflach 1 km wzdłuż wszystkich grani z danych aplikacji (tatra-data.json)
 (pas CORRIDOR m po obu stronach prostej między punktami) i zapisuje je jako data/nmt/{x}_{y}.npy.
 
 Kafle poza Polską przychodzą puste (same NaN) i też są zapisywane, żeby nie pobierać ich ponownie.

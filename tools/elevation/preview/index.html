@@ -89,7 +89,7 @@ const getJson = (url, attempt = 1) =>
 		.then(r => r.json())
 		.catch(e => (attempt < 8 ? new Promise(r => setTimeout(r, 500 * attempt)).then(() => getJson(url, attempt + 1)) : Promise.reject(e)))
 
-getJson("../data/tatra-data.json")
+getJson("../../../TatraRidges.FrontEnd/src/data/tatra-data.json")
 	.then(data => getJson("../data/ridges.json").then(ridges => init(data, ridges)))
 	.catch(e => { document.getElementById("lineStats").textContent = `Nie udało się wczytać danych (${e}); odśwież stronę.` })
 

@@ -1,4 +1,4 @@
-// Data model returned by get_tatra_data() (supabase/migrations/20261025160000_read_access.sql).
+// Data model of src/data/tatra-data.json (the shape get_tatra_data() returned before, see the supabase-final branch).
 
 export interface AdjectiveData {
 	id: string

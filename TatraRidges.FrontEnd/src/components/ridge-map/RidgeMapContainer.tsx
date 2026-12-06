@@ -6,7 +6,7 @@ import PointFocus from "./PointFocus"
 import DataAttribution from "./DataAttribution"
 import React, { Suspense } from "react"
 
-// Drawing ridge lines by hand exists only in the development build (see supabase-data.ts).
+// Drawing ridge lines by hand exists only in the development build (see app-data.ts).
 const LineEditor = import.meta.env.DEV
 	? React.lazy(() => import("./LineEditor"))
 	: null

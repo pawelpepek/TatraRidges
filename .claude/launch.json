@@ -17,7 +17,7 @@
     {
       "name": "elevation-preview",
       "runtimeExecutable": "tools/elevation/.venv/Scripts/python",
-      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "tools/elevation"],
+      "runtimeArgs": ["-m", "http.server", "8765"],
       "port": 8765
     }
   ]

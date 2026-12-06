@@ -13,7 +13,6 @@
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.13.0",
-    "@supabase/supabase-js": "^2.118.0",
     "apexcharts": "^8.7.0",
     "leaflet": "^1.9.4",
     "react": "^19.3.1",

@@ -27,10 +27,10 @@ describe("SearchManagePanel", () => {
 		expect(store.getState().ui.visiblePanel).toBe("help")
 	})
 
-	it("opens the sign-in in the development build when nobody is signed in", async () => {
+	it("opens the admin panel in the development build", async () => {
 		const store = setup()
-		await userEvent.click(screen.getByAltText("Logowanie administratora"))
-		expect(store.getState().ui.visiblePanel).toBe("login")
+		await userEvent.click(screen.getByAltText("Panel administratora"))
+		expect(store.getState().ui.visiblePanel).toBe("admin")
 	})
 
 	it("has no admin button in the production build", () => {

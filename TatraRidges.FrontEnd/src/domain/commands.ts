@@ -3,6 +3,7 @@ import {
 	CyclicRidgeError,
 	InvalidCoordinateError,
 	NotFoundError,
+	SelfRidgeError,
 } from "./errors"
 import { toPointsRidgeDto } from "./queries"
 import { findRidge } from "./ridgeFinder"
@@ -18,8 +19,11 @@ import {
 } from "./types"
 
 // Write side of the former API. Every command is pure: it validates the input and
-// returns new arrays. The app writes through the SQL functions of migration
-// admin_writes; these stay as the reference.
+// returns new arrays. The admin panel of the development build edits the data files
+// with them (store/data-admin.ts).
+
+// 6 decimal places (about 0.1 m), like the points' coordinates in the data
+const roundCoordinate = (value: number) => Math.round(value * 1e6) / 1e6
 
 const nextId = (ids: number[]) =>
 	ids.reduce((max, id) => Math.max(max, id), 0) + 1
@@ -44,7 +48,11 @@ export const movePoint = (
 
 	return points.map(p =>
 		p.id === id
-			? { ...p, lat: coordinates.latitude, lng: coordinates.longitude }
+			? {
+					...p,
+					lat: roundCoordinate(coordinates.latitude),
+					lng: roundCoordinate(coordinates.longitude),
+				}
 			: p
 	)
 }
@@ -70,6 +78,10 @@ export const addConnection = (
 	requirePoint(data.points, pointId1)
 	requirePoint(data.points, pointId2)
 
+	// Deliberate change from C#, which saved such a ridge
+	if (pointId1 === pointId2) {
+		throw new SelfRidgeError()
+	}
 	if (findRidge(data.ridges, pointId1, pointId2).length > 0) {
 		throw new CyclicRidgeError()
 	}

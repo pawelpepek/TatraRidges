@@ -1,16 +1,18 @@
-"""Zapisuje wynik analyze.py jako SQL dla bazy (data/ridge-geometry.sql): złagodzoną linię i profil każdej grani
-w kolumnach "Line" i "Profile" tabeli "PointsConnections" (migracja 20261104120000_ridge_geometry).
+"""Zapisuje wynik analyze.py w danych aplikacji (TatraRidges.FrontEnd/src/data): złagodzoną linię i profil każdej
+grani w ridge-geometry.json oraz położenie punktów poprawionych (point-corrections.json) i ustawionych ręcznie
+(manual-points.json) w tatra-data.json.
 
-- "Line": wierzchołki linii po uproszczeniu Douglasa–Peuckera z tolerancją LINE_SMOOTHING m, [[lat, lng], ...]
+- "line": wierzchołki linii po uproszczeniu Douglasa–Peuckera z tolerancją LINE_SMOOTHING m, [[lat, lng], ...]
   od PointId1 do PointId2; aplikacja zaokrągla narożniki przy rysowaniu (ROUNDING_STEPS razy, jak tu).
-- "Profile": wysokości z modelu terenu w pełnych metrach co PROFILE_STEP m wzdłuż dokładnej grani od PointId1.
+- "profile": wysokości z modelu terenu w pełnych metrach co PROFILE_STEP m wzdłuż dokładnej grani od PointId1.
 
 Linia nigdy nie zawraca: każdy jej wierzchołek leży, licząc wzdłuż prostej między punktami, dalej niż poprzedni.
 Taka linia nie robi haczyków przy punktach ani pętli, a zaokrąglanie tego nie psuje. Linie, które po zaokrągleniu
 przecinają inną grań (poza wspólnym punktem), zostają prostymi.
 
 Grań dostaje dane tylko wtedy, gdy oba jej punkty leżą tam, gdzie leżały przy liczeniu (inaczej linia by nie
-pasowała). Plik uruchamia się w edytorze SQL Supabase albo przez psql."""
+pasowała, np. po przesunięciu punktu w panelu administratora już po analyze.py). Grani, których analyze.py nie
+policzył, zachowują dotychczasowe dane; dane usuniętych grani znikają."""
 
 import json
 
@@ -21,7 +23,8 @@ from shapely.strtree import STRtree
 from skimage.measure import approximate_polygon
 
 from analyze import PROFILE_STEP
-from config import CRS, DATA, RIDGES, load_tatra_data
+import data_files
+from config import CRS, RIDGES, load_tatra_data
 
 LINE_SMOOTHING = 25  # m, wybrane na podglądzie
 # Na grani ze wskazówką narysowaną ręcznie (manual-lines.json) łagodniej: wygięcie, o które chodziło, bywa
@@ -30,7 +33,7 @@ LINE_SMOOTHING_HINT = 5  # m
 ROUNDING_STEPS = 4  # jak ROUNDING_STEPS w TatraRidges.FrontEnd/src/store/ridge-geometry.ts
 MIN_PROGRESS = 2  # m: o tyle co najmniej kolejny wierzchołek musi być dalej wzdłuż prostej
 MAX_TURN = 90  # stopni: ostrzejszy skręt na wierzchołku linii usuwa ten wierzchołek
-OUTPUT = DATA / "ridge-geometry.sql"
+SAME_PLACE = 1e-6  # stopnia (ok. 0,1 m), jak w aplikacji (ridge-geometry.ts)
 
 to_pl = Transformer.from_crs("EPSG:4326", CRS, always_xy=True)
 to_wgs = Transformer.from_crs(CRS, "EPSG:4326", always_xy=True)
@@ -92,7 +95,7 @@ def to_latlng(xy, p1, p2):
     for x, y in xy:
         lng, lat = to_wgs.transform(x, y)
         out.append([round(lat, 6), round(lng, 6)])
-    # Końce dokładnie we współrzędnych punktów z bazy: aplikacja po nich rozpoznaje, że linia pasuje
+    # Końce dokładnie we współrzędnych punktów: aplikacja po nich rozpoznaje, że linia pasuje
     out[0], out[-1] = [p1["lat"], p1["lng"]], [p2["lat"], p2["lng"]]
     return out
 
@@ -127,6 +130,9 @@ def main():
     names = {p["id"]: p["name"] for p in data["points"]}
     ridges = json.loads(RIDGES.read_text(encoding="utf-8"))
     assert all(r["profileStep"] == PROFILE_STEP for r in ridges)
+    # Grani usunięte albo połączone inaczej od czasu analyze.py
+    current = {(r["id"], r["pointId1"], r["pointId2"]) for r in data["ridges"]}
+    ridges = [r for r in ridges if (r["id"], r["pointId1"], r["pointId2"]) in current]
 
     # Linie wszystkich grani w metrach: złagodzone tam, gdzie są dane, proste gdzie indziej
     xy_of = lambda pid: np.array(to_pl.transform(points[pid]["lng"], points[pid]["lat"]))
@@ -147,39 +153,38 @@ def main():
                     shapes[rid] = LineString(lines[rid])
                     straightened.add(rid)
         if not any(len(lines[rid]) > 2 for pair in pairs for rid in pair if rid in lines):
-            break  # zostały przecięcia samych prostych: tak są w bazie, nie zmieniamy ich
+            break  # zostały przecięcia samych prostych: tak są w danych, nie zmieniamy ich
 
-    sql = [
-        "-- Wygenerowane przez tools/elevation/export_sql.py; linie i profile grani z NMT GUGiK.",
-        "begin;",
-    ]
-    # Punkty ustawione ręcznie (manual-points.json) tam, gdzie baza ma jeszcze inne położenie; wyzwalacz czyści
-    # wtedy linie ich grani, a aktualizacje niżej wpisują je od nowa
-    for p in data["points"]:
-        if p["manual"] and (p["lat"], p["lng"]) != (p["originalLat"], p["originalLng"]):
-            sql.append(f"-- {p['name']} (ręcznie): {p['originalLat']}, {p['originalLng']} -> {p['lat']}, {p['lng']}")
-            sql.append(
-                f'update public."MountainPoints" set "Latitude" = {p["lat"]}, "Longitude" = {p["lng"]} '
-                f'where "Id" = {p["id"]} and "Latitude" = {p["originalLat"]} and "Longitude" = {p["originalLng"]};'
-            )
-    vertices = 0
+    # Położenie punktów: poprawka albo ustawienie ręczne, które z nią wygrywa
+    stored = data_files.load(data_files.TATRA_DATA)
+    moved = 0
+    for p in stored["points"]:
+        q = points[p["id"]]
+        if (p["lat"], p["lng"]) != (q["lat"], q["lng"]):
+            manual = " (ręcznie)" if q["manual"] else ""
+            print(f"  {q['name']}{manual}: {p['lat']}, {p['lng']} -> {q['lat']}, {q['lng']}")
+            p["lat"], p["lng"] = q["lat"], q["lng"]
+            moved += 1
+    data_files.save(data_files.TATRA_DATA, stored)
+
+    near = lambda vertex, p: abs(vertex[0] - p["lat"]) < SAME_PLACE and abs(vertex[1] - p["lng"]) < SAME_PLACE
+    geometry = {g["id"]: g for g in data_files.load(data_files.RIDGE_GEOMETRY) if g["id"] in ends}
+    vertices, stale = 0, []
     for r in ridges:
         p1, p2 = points[r["pointId1"]], points[r["pointId2"]]
+        if not (near(r["line"][0], p1) and near(r["line"][-1], p2)):
+            stale.append(r)
+            continue
         line = to_latlng(lines[r["id"]], p1, p2)
         vertices += len(line)
-        profile = ",".join(str(round(v)) for v in r["z"])
-        sql.append(
-            f'update public."PointsConnections" c set "Line" = \'{json.dumps(line)}\'::jsonb, '
-            f'"Profile" = \'{{{profile}}}\'::smallint[] '
-            f'where c."Id" = {r["id"]} and c."PointId1" = {p1["id"]} and c."PointId2" = {p2["id"]} '
-            f'and exists (select 1 from public."MountainPoints" p where p."Id" = {p1["id"]} '
-            f'and p."Latitude" = {p1["lat"]} and p."Longitude" = {p1["lng"]}) '
-            f'and exists (select 1 from public."MountainPoints" p where p."Id" = {p2["id"]} '
-            f'and p."Latitude" = {p2["lat"]} and p."Longitude" = {p2["lng"]});'
-        )
-    sql.append("commit;")
-    OUTPUT.write_text("\n".join(sql) + "\n", encoding="utf-8")
-    print(f"{OUTPUT.name}: {len(ridges)} grani, {vertices} wierzchołków linii, {OUTPUT.stat().st_size // 1024} KB")
+        geometry[r["id"]] = {"id": r["id"], "line": line, "profile": [round(v) for v in r["z"]]}
+    data_files.save(data_files.RIDGE_GEOMETRY, [geometry[rid] for rid in sorted(geometry)])
+    print(
+        f"{data_files.TATRA_DATA.name}: {moved} punktów przesuniętych; {data_files.RIDGE_GEOMETRY.name}: "
+        f"{len(ridges) - len(stale)} grani policzonych, {vertices} wierzchołków linii"
+    )
+    for r in stale:
+        print(f"  bez zmian, punkty leżą gdzie indziej niż przy liczeniu: {names[r['pointId1']]} – {names[r['pointId2']]}")
     for rid in sorted(straightened):
         r = next(r for r in ridges if r["id"] == rid)
         print(f"  prosta zamiast łuku (przecinała inną grań): {names[r['pointId1']]} – {names[r['pointId2']]}")

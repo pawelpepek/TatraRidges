@@ -18,3 +18,9 @@ export class CyclicRidgeError extends DomainError {
 		)
 	}
 }
+
+export class SelfRidgeError extends DomainError {
+	constructor() {
+		super("Nie można połączyć punktu z samym sobą")
+	}
+}
