@@ -5,7 +5,8 @@
    droga na zboczu, w żlebie i wyraźnie poniżej niższego z końców.
 3. Przełęcze: wcięcie grani między sąsiadami przełęczy, bliskie jej położeniu i wysokości z bazy.
 4. Linia grani między ostatecznymi położeniami punktów, dopasowana tak, żeby jej końce trafiały w punkty z bazy
-   (przesunięcie, obrót i skala), bez schodków siatki 1 m; profil z modelu co PROFILE_STEP m.
+   (przesunięcie, obrót i skala), bez schodków siatki 1 m; profil z modelu co PROFILE_STEP m,
+   z najwyższego punktu w pasie CREST_SEARCH m w poprzek ścieżki.
 
 Każdy krok czyta tylko okno modelu wokół punktu albo grani. Wynik: data/points.json, data/ridges.json.
 """
@@ -51,6 +52,7 @@ BELOW_ENDS_MARGIN = 5  # m poniżej niższego końca grani bez kary
 BELOW_ENDS_SCALE = 8  # m: co tyle metrów niżej koszt rośnie e razy (do e^6)
 EDGE_WARNING = 15  # m: część grani bliżej braku danych jest niepewna
 PROFILE_STEP = 2  # m
+CREST_SEARCH = 1.5  # m w obie strony od ścieżki: wysokość grani w profilu to najwyższy punkt na tym odcinku w poprzek
 LINE_TOLERANCE = 1.0  # m: usuwa schodki siatki, zakręty grani zostają
 
 # Progi oznaczania grani do przejrzenia
@@ -219,6 +221,36 @@ def anchored(points, a, b, a_new, b_new):
     return [((wa + (complex(*q) - za) * k).real, (wa + (complex(*q) - za) * k).imag) for q in points]
 
 
+def crest_profile(win, xy, dist, samples):
+    """Wysokości grani w punktach samples (metry wzdłuż ścieżki xy o odległościach dist): najwyższa komórka
+    na odcinku ±CREST_SEARCH m prostopadłym do ścieżki. Ścieżka biegnie po środkach komórek 1 m i na skraju
+    ściany przechodzi przez komórki u jej stóp (schodki siatki na ukośnej krawędzi): sama wysokość ścieżki dawała
+    w profilu wcięcia na kilkanaście metrów, których na grani nie ma (Żabi Koń; przy 1 m jedno zostało). Odcinek jest w poprzek ścieżki,
+    więc prawdziwe wcięcia grani zostają. Przy końcach odcinek się zwęża: końce to punkty dopasowane do modelu,
+    a w wąskim wcięciu przełęczy pełny odcinek sięgał jej ścian (Żabia Przełęcz 7 m wyżej przy 2 m)."""
+    xs, ys = [q[0] for q in xy], [q[1] for q in xy]
+    length = dist[-1]
+    x, y = np.interp(samples, dist, xs), np.interp(samples, dist, ys)
+    # Kierunek ścieżki z punktów o CREST_SEARCH m wcześniej i później, żeby schodek siatki go nie przekręcał
+    back, ahead = np.clip(samples - CREST_SEARCH, 0, length), np.clip(samples + CREST_SEARCH, 0, length)
+    dx = np.interp(ahead, dist, xs) - np.interp(back, dist, xs)
+    dy = np.interp(ahead, dist, ys) - np.interp(back, dist, ys)
+    norm = np.hypot(dx, dy)
+    norm[norm == 0] = 1
+    nx, ny = -dy / norm, dx / norm
+    half = np.minimum(CREST_SEARCH, np.minimum(samples, length - samples) / 2)
+    profile = np.empty(len(samples))
+    for i in range(len(samples)):
+        offsets = np.linspace(-half[i], half[i], 2 * int(math.ceil(half[i] * 2)) + 1)
+        heights = [
+            win.z[cell]
+            for o in offsets
+            if win.inside(*(cell := win.cell(x[i] + nx[i] * o, y[i] + ny[i] * o)))
+        ]
+        profile[i] = max(heights) if heights else np.nan
+    return profile
+
+
 def latlng(x, y):
     lng, lat = to_wgs.transform(x, y)
     return [round(lat, 6), round(lng, 6)]
@@ -327,7 +359,9 @@ def main():
         samples = np.arange(0, length + 1e-9, PROFILE_STEP)
         if samples[-1] < length:
             samples = np.append(samples, length)
-        profile = np.interp(samples, dist, z)
+        profile = crest_profile(win, xy, dist, samples)
+        # Bez danych w poprzek (tylko przy braku modelu): wysokość samej ścieżki
+        profile = np.where(np.isnan(profile), np.interp(samples, dist, z), profile)
 
         # Linia: końce w punktach z bazy, bez schodków siatki
         line = anchored(xy, a, b, p1["xy"], p2["xy"])
