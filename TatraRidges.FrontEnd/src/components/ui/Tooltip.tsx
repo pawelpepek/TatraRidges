@@ -8,9 +8,17 @@ const style: CSSProperties = {
 	zIndex: 2000,
 }
 
+// A touch screen has no hover: a tap left the tooltip over the button.
+const touchScreen = () =>
+	typeof window.matchMedia === "function" &&
+	window.matchMedia("(pointer: coarse)").matches
+
 // One tooltip for the whole app: elements opt in with
-// data-tooltip-id="tooltip" and data-tooltip-content.
+// data-tooltip-id="tooltip" and data-tooltip-content. None on a touch screen.
 const Tooltip: React.FC = () => {
+	if (touchScreen()) {
+		return null
+	}
 	return (
 		<ReactTooltip
 			id='tooltip'
