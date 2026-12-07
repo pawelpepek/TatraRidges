@@ -11,11 +11,50 @@ import {
 	ridgeAngles,
 	SYMBOL_SIZE,
 	symbolRotation,
+	TOUCH_HIT_RADIUS,
+	TOUCH_SYMBOL_SCALE,
 } from "./pointSymbols"
 
 // How far the drawn symbol reaches from the point, with its white outline
 // and turned: what the canvas redraws around it.
-const DRAWN_REACH = SYMBOL_SIZE / 2 + 4
+const drawnReach = (scale: number) => (SYMBOL_SIZE / 2 + 4) * scale
+
+// The points' canvas. On a touch screen the symbols are larger and a tap
+// reaches further, so neighbouring points' reaches overlap: the point
+// under the finger is then the nearest one, not the last drawn.
+class SymbolsRenderer extends L.Canvas {
+	scale: number
+	hitRadius: number | undefined
+	lastPoint: L.Point | undefined
+	nearest: SymbolMarker | undefined
+
+	constructor(options: L.RendererOptions, touch: boolean) {
+		super(options)
+		this.scale = touch ? TOUCH_SYMBOL_SCALE : 1
+		this.hitRadius = touch ? TOUCH_HIT_RADIUS : undefined
+	}
+
+	// Leaflet asks every marker about the same point in turn
+	nearestAt(p: L.Point) {
+		if (p !== this.lastPoint) {
+			this.lastPoint = p
+			this.nearest = undefined
+			let best = Infinity
+			for (let o = (this as any)._drawFirst; o; o = o.next) {
+				const layer = o.layer
+				if (!(layer instanceof SymbolMarker) || !layer.options.interactive) {
+					continue
+				}
+				const distance = p.distanceTo((layer as any)._point)
+				if (distance <= this.hitRadius! && distance < best) {
+					best = distance
+					this.nearest = layer
+				}
+			}
+		}
+		return this.nearest
+	}
+}
 
 interface Symbol {
 	pointTypeId: number
@@ -40,7 +79,8 @@ class SymbolMarker extends L.CircleMarker {
 
 	_updateBounds() {
 		const self = this as any
-		const reach = L.point(DRAWN_REACH, DRAWN_REACH)
+		const scale = (self._renderer as SymbolsRenderer).scale
+		const reach = L.point(drawnReach(scale), drawnReach(scale))
 		self._pxBounds = L.bounds(
 			self._point.subtract(reach),
 			self._point.add(reach)
@@ -58,13 +98,23 @@ class SymbolMarker extends L.CircleMarker {
 			self._point.x,
 			self._point.y,
 			this.symbol.pointTypeId,
-			this.symbol.rotation
+			this.symbol.rotation,
+			renderer.scale
 		)
+	}
+
+	_containsPoint(p: L.Point) {
+		const self = this as any
+		const renderer = self._renderer as SymbolsRenderer
+		return renderer.hitRadius === undefined
+			? p.distanceTo(self._point) <= self._radius + self._clickTolerance()
+			: renderer.nearestAt(p) === this
 	}
 
 	// The tooltip beside the symbol, as for a marker
 	_getTooltipAnchor() {
-		return L.point(SYMBOL_SIZE / 2, 0)
+		const renderer = (this as any)._renderer as SymbolsRenderer
+		return L.point((SYMBOL_SIZE / 2) * renderer.scale, 0)
 	}
 }
 
@@ -96,7 +146,8 @@ const PointSymbolsLayer: React.FC<{ points: MountainPoint[] }> = props => {
 		// A new canvas every time: Leaflet does not redraw a canvas renderer
 		// added again after its removal (it keeps the cancelled frame request),
 		// as happens to every effect under StrictMode.
-		const renderer = L.canvas({ pane: "pointsPane" })
+		const touch = window.matchMedia("(pointer: coarse)").matches
+		const renderer = new SymbolsRenderer({ pane: "pointsPane" }, touch)
 		const layers = L.layerGroup(
 			props.points.map(point => {
 				const symbol = new SymbolMarker(
@@ -108,7 +159,7 @@ const PointSymbolsLayer: React.FC<{ points: MountainPoint[] }> = props => {
 							angles.get(point.id) ?? 0
 						),
 					},
-					{ renderer, radius: SYMBOL_SIZE / 2 }
+					{ renderer, radius: (SYMBOL_SIZE / 2) * renderer.scale }
 				)
 				symbol.bindTooltip(point.name)
 				symbol.on("click", () => {

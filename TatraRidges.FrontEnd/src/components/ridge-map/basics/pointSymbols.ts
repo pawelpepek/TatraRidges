@@ -5,6 +5,11 @@ export const PASS = 2
 
 export const SYMBOL_SIZE = 20
 
+// On a touch screen (coarse pointer) the symbols are drawn larger and a tap
+// finds the nearest point within a finger's reach (44 px across).
+export const TOUCH_SYMBOL_SCALE = 1.25
+export const TOUCH_HIT_RADIUS = 22
+
 const SYMBOL_COLOR = "#222"
 
 // Ridge direction at every point in screen degrees (0 = east, clockwise),
@@ -85,12 +90,16 @@ export const drawPointSymbol = (
 	x: number,
 	y: number,
 	pointTypeId: number,
-	rotation: number
+	rotation: number,
+	scale = 1
 ) => {
 	ctx.save()
 	ctx.translate(x, y)
 	if (rotation !== 0) {
 		ctx.rotate((rotation * Math.PI) / 180)
+	}
+	if (scale !== 1) {
+		ctx.scale(scale, scale)
 	}
 	ctx.translate(-SYMBOL_SIZE / 2, -SYMBOL_SIZE / 2)
 	ctx.lineCap = "round"
