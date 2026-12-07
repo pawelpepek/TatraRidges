@@ -5,14 +5,20 @@ import RouteHeader from "./RouteHeader"
 import AlternativeRoutesTab from "./alternative/AlternativeRoutesTab"
 import { MountainPoint } from "../../types"
 import { RidgeWithRoutes } from "../../../store/routeTypes"
+import RoundButton from "../../ui/RoundButton"
+import { uiActions } from "../../../store/ui-slice"
+import useAppDispatch from "../../../hooks/use-app-dispatch"
+import mapIcon from "../../img/map-route.svg"
+import listIcon from "../../img/list.svg"
 import classes from "./RoutePanel.module.css"
 
 const RoutePanel: React.FC = () => {
+	const dispatch = useAppDispatch()
 	const ridgeInfo = useSelector((state: StoreType) => state.map.ridgeInfo)
 	const visibleRoutePart = useSelector(
 		(state: StoreType) => state.ui.selectedRoutePart
 	)
-	const isMapVisible=useSelector((state: StoreType) => state.ui.visiblePanel==="route-map")
+	const mapShown = useSelector((state: StoreType) => state.ui.routeMapShown)
 
 	const alternative = visibleRoutePart >= 0
 	const backVersion = alternative ? "main" : "search"
@@ -31,7 +37,10 @@ const RoutePanel: React.FC = () => {
 
 	const header = alternative ? "Wybór wariantu" : "Wynik wyszukiwania"
 
-	const classForInfo=alternative?classes.hide:"";
+	const classForInfo = alternative ? classes.hide : ""
+
+	// Only on a phone: the map is beside the panel on a wider screen.
+	const toggleText = mapShown ? "Pokaż etapy trasy" : "Pokaż mapę"
 
 	return (
 		<>
@@ -39,16 +48,26 @@ const RoutePanel: React.FC = () => {
 				backVersion={backVersion}
 				backText={backText}
 				header={header}
-			/>
-			<RouteAllInfoPanel route={ridgeInfo} className={classForInfo}/>
-			{alternative && (
-				<AlternativeRoutesTab
-					routes={getRoutes().routes}
-					selectedId={getRoutes().selectedId}
-					point1={getPoint1()}
-					point2={getPoint2()}
+			>
+				<RoundButton
+					className={classes.phoneOnly}
+					idButton="button-route-map"
+					alt={toggleText}
+					imageSrc={mapShown ? listIcon : mapIcon}
+					onClick={() => dispatch(uiActions.setRouteMapShown(!mapShown))}
 				/>
-			)}
+			</RouteHeader>
+			<div className={mapShown ? classes.mapShown : classes.content}>
+				<RouteAllInfoPanel route={ridgeInfo} className={classForInfo} />
+				{alternative && (
+					<AlternativeRoutesTab
+						routes={getRoutes().routes}
+						selectedId={getRoutes().selectedId}
+						point1={getPoint1()}
+						point2={getPoint2()}
+					/>
+				)}
+			</div>
 		</>
 	)
 }

@@ -13,6 +13,12 @@
 	height: 100%;
 }
 
+@media (max-width: 575px) {
+	.aboveMap {
+		order: -1;
+	}
+}
+
 @media (min-width: 576px) {
 	.main {
 		min-width: 400px;

@@ -2,6 +2,7 @@ import MountainMap from "./basics/MountainMap"
 import RidgesLinesContainer from "./RidgesLinesContainer"
 import RidgesPointsContainer from "./RidgesPointsContainer"
 import RouteFit from "./RouteFit"
+import MapResize from "./MapResize"
 import PointFocus from "./PointFocus"
 import DataAttribution from "./DataAttribution"
 import React, { Suspense } from "react"
@@ -21,6 +22,7 @@ const RidgeMapContainer: React.FC = () => {
 					<LineEditor />
 				</Suspense>
 			)}
+			<MapResize />
 			<RouteFit />
 			<PointFocus />
 			<DataAttribution />

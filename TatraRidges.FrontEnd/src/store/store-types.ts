@@ -26,6 +26,7 @@ interface StoreType {
 		}
 		visibleAdminPart: string
 		selectedRoutePart: number
+		routeMapShown: boolean
 	}
 	center: {
 		value: {

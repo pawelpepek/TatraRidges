@@ -1,3 +1,21 @@
 .hide {
 	display: none;
 }
+
+/* The wrapper of the route's sections leaves the panel's layout as it was */
+.content,
+.mapShown {
+	display: contents;
+}
+
+@media (max-width: 575px) {
+	.mapShown {
+		display: none;
+	}
+}
+
+@media (min-width: 576px) {
+	.phoneOnly {
+		display: none;
+	}
+}
