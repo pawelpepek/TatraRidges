@@ -5,6 +5,8 @@ const style: CSSProperties = {
 	backgroundColor: "aliceblue",
 	color: "black",
 	textAlign: "left",
+	// Keeps the line breaks of multi-line content such as route warnings.
+	whiteSpace: "pre-line",
 	zIndex: 2000,
 }
 
