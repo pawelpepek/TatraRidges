@@ -1,0 +1,70 @@
+# Testy i build aplikacji przy każdym pushu i pull requeście;
+# push na main wdraża build na Firebase Hosting (projekt graniowki).
+name: Frontend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "TatraRidges.FrontEnd/**"
+      # Ich format sprawdza data-files.test.ts.
+      - "tools/elevation/manual-*.json"
+      - ".github/workflows/frontend.yml"
+  pull_request:
+    paths:
+      - "TatraRidges.FrontEnd/**"
+      # Ich format sprawdza data-files.test.ts.
+      - "tools/elevation/manual-*.json"
+      - ".github/workflows/frontend.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: TatraRidges.FrontEnd
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: TatraRidges.FrontEnd/package-lock.json
+      - run: npm ci
+      - run: npx vitest run
+      - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: build
+          path: TatraRidges.FrontEnd/build
+          retention-days: 7
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Jeden deploy naraz, bez przerywania trwającego.
+    concurrency:
+      group: firebase-live
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: https://graniowki.pl
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: build
+          path: TatraRidges.FrontEnd/build
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_GRANIOWKI }}
+          projectId: graniowki
+          channelId: live
+          entryPoint: TatraRidges.FrontEnd

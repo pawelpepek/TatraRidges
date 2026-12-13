@@ -6,7 +6,7 @@ Graniówki ([graniowki.pl](https://graniowki.pl)) — a map of the Tatra ridges.
 
 ## Status: static data, no backend
 
-Since 2026-12-06 `main` has no database and no backend: the data is two JSON files in git, the logic runs in the browser and the app with its data is served from Firebase Hosting. Editing happens only in the development build (`npm start`), which saves the files through the Vite dev server; production gets the changes with a commit, a build and a deploy.
+Since 2026-12-06 `main` has no database and no backend: the data is two JSON files in git, the logic runs in the browser and the app with its data is served from Firebase Hosting. Editing happens only in the development build (`npm start`), which saves the files through the Vite dev server; production gets the changes with a commit pushed to `main` (CI builds and deploys).
 
 - `legacy` — frozen pre-migration state (ASP.NET Core API on Azure, C# model, WPF scraper). Do not develop it.
 - `supabase-final` — the frozen Supabase version (Postgres with `get_tatra_data()` and admin SQL functions, Supabase Auth, migrations and pgTAP tests in `supabase/`, `tools/data-sync/publish.py`). Production ran it from 2026-10-31 until the static version is deployed. The data in `src/data/` was exported from its local database on 2026-12-06 (production plus the not yet published point moves and ridge lines). Do not develop it.
@@ -20,6 +20,7 @@ Since 2026-12-06 `main` has no database and no backend: the data is two JSON fil
 | `TatraRidges.FrontEnd/src/domain/` | Domain logic ported from C# (see below) |
 | `TatraRidges.FrontEnd/data-files.ts` | Vite plugin (dev server only): `POST /__data` saves the data files and the manual entries of `tools/elevation` |
 | `tools/elevation/` | Python scripts computing ridge lines and profiles from terrain models (see below) |
+| `.github/workflows/frontend.yml` | CI: on a push or pull request touching the frontend (or the manual entries of `tools/elevation`): `npm ci`, `vitest run`, `npm run build`; a push to `main` then deploys the build to the live channel of the Firebase project `graniowki` with the service account in the repository secret `FIREBASE_SERVICE_ACCOUNT_GRANIOWKI` |
 
 ## Data (`TatraRidges.FrontEnd/src/data/`)
 
@@ -35,7 +36,7 @@ Since 2026-12-06 `main` has no database and no backend: the data is two JSON fil
 2. Every write runs the pure commands of `src/domain/commands.ts` (and `setRidgeLine` in `src/store/data-admin.ts`) on the data in memory and sends the changed files to `POST /__data`; the data in memory changes only after the files are saved. Like the old SQL functions (and their trigger): moving a point drops the lines of its ridges and records the point in `tools/elevation/manual-points.json`; a drawn line goes to `ridge-geometry.json` with an empty profile and to `manual-lines.json`; deleting a point deletes its ridges with their routes and lines. Deliberate changes from C#: a ridge from a point to itself is refused, coordinates are rounded to 6 decimal places.
 3. The dev server does not watch `src/data/` (the panel already has the changed data); reload the page after the scripts changed the files. A page that was not reloaded cannot overwrite them: it remembers the version of both data files as loaded (`src/data-version.ts`, cyrb53 of the text with LF line ends, shared by the page and the dev server) and sends it with every save; `data-files.ts` answers 409 („Odśwież stronę i powtórz zmianę”) when a file on disk has another version, otherwise saves and returns the new versions. (It happened once: a stale page put empty profiles back on 40 recomputed ridges.)
 4. After moved points or drawn lines: review the new entries in `manual-points.json`/`manual-lines.json` (e.g. snap a point that missed its summit to the LIDAR top, with the reason), then in `tools/elevation`: `analyze.py`, `export_data.py`. Check `git diff` (no empty profiles should be left in `ridge-geometry.json`).
-5. Commit, `npm run build`, `firebase deploy --only hosting`.
+5. Commit and push to `main`: CI (`.github/workflows/frontend.yml`) tests, builds and deploys.
 
 ## tools/elevation
 
@@ -84,7 +85,7 @@ From `TatraRidges.FrontEnd/`:
 npm start            # Vite dev server at http://localhost:3000, with the admin panel
 npm test             # Vitest (watch); `npx vitest run` for one run
 npm run build        # tsc, then vite build into build/
-firebase deploy --only hosting
+firebase deploy --only hosting   # by hand; normally CI deploys a push to main
 ```
 
 From `tools/elevation/` (with `.venv`):
@@ -102,4 +103,5 @@ Ignored, do not commit or print: `TatraRidges.FrontEnd/src/config.dev.json` (the
 
 - UI text, error messages and commit messages are in Polish.
 - Domain results must stay identical to the C# implementation unless a change is deliberate; `csharpParity.test.ts` guards this.
+- CI runs on Linux, where file names are case-sensitive; Windows and git with `core.ignorecase` do not see a rename that only changes case (`description.tsx` was tracked while imports said `./Description`). Rename such a file with `git mv -f`.
 - Frontend code is formatted with Prettier (`TatraRidges.FrontEnd/.prettierrc.json`): tabs, no semicolons, `arrowParens: avoid`, `trailingComma: es5`, width 80. About half of the older files do not match it yet; format a file only in a commit of its own.
